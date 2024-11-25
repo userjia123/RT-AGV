@@ -71,6 +71,11 @@ extern "C"
 #define BSP_UART7_TX_PIN       "PF7"
 #define BSP_UART7_RX_PIN       "PF6"
 
+#define BSP_USING_UART2
+#define BSP_UART2_TX_PIN       "PA2"
+#define BSP_UART2_RX_PIN       "PA3"
+#define BSP_UART2_RX_USING_DMA
+
 /*-------------------------- UART CONFIG END --------------------------*/
 
 /*-------------------------- I2C CONFIG BEGIN --------------------------*/
