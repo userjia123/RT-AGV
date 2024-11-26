@@ -89,6 +89,192 @@ void Motor_backward(void)
        rt_pin_write(motor4_2, 0);
 }
 
+// 控制电机左转
+void Motor_left_turn(void)
+{
+
+    set_pulse_motor(1,20000);
+    set_pulse_motor(2,10000);
+    set_pulse_motor(3,20000);
+    set_pulse_motor(4,10000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 1); // 反转
+       rt_pin_write(motor1_2, 0);
+
+       rt_pin_write(motor2_1, 1); // 正转
+       rt_pin_write(motor2_2, 0);
+
+       rt_pin_write(motor3_1, 1); // 正转
+       rt_pin_write(motor3_2, 0);
+
+       rt_pin_write(motor4_1, 1); // 反转
+       rt_pin_write(motor4_2, 0);
+}
+
+// 控制电机右转
+void Motor_right_turn(void)
+{
+
+    set_pulse_motor(1,10000);
+    set_pulse_motor(2,20000);
+    set_pulse_motor(3,10000);
+    set_pulse_motor(4,20000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 0); // 正转
+       rt_pin_write(motor1_2, 1);
+
+       rt_pin_write(motor2_1, 0); // 反转
+       rt_pin_write(motor2_2, 1);
+
+       rt_pin_write(motor3_1, 0); // 反转
+       rt_pin_write(motor3_2, 1);
+
+       rt_pin_write(motor4_1, 0); // 正转
+       rt_pin_write(motor4_2, 1);
+}
+
+// 控制电机左平移
+void Motor_left_translate(void)
+{
+
+    set_pulse_motor(1,20000);
+    set_pulse_motor(2,10000);
+    set_pulse_motor(3,20000);
+    set_pulse_motor(4,10000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 0); // 正转
+       rt_pin_write(motor1_2, 1);
+
+       rt_pin_write(motor2_1, 0); // 反转
+       rt_pin_write(motor2_2, 1);
+
+       rt_pin_write(motor3_1, 1); // 反转
+       rt_pin_write(motor3_2, 0);
+
+       rt_pin_write(motor4_1, 1); // 正转
+       rt_pin_write(motor4_2, 0);
+}
+
+// 控制电机右平移
+void Motor_right_translate(void)
+{
+
+    set_pulse_motor(1,20000);
+    set_pulse_motor(2,10000);
+    set_pulse_motor(3,20000);
+    set_pulse_motor(4,10000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 1); // 正转
+       rt_pin_write(motor1_2, 0);
+
+       rt_pin_write(motor2_1, 1); // 反转
+       rt_pin_write(motor2_2, 0);
+
+       rt_pin_write(motor3_1, 0); // 反转
+       rt_pin_write(motor3_2, 1);
+
+       rt_pin_write(motor4_1, 0); // 正转
+       rt_pin_write(motor4_2, 1);
+}
+
+// 控制电机左上平移
+void Motor_Top_left(void)
+{
+
+    set_pulse_motor(1,0);
+    set_pulse_motor(2,20000);
+    set_pulse_motor(3,0);
+    set_pulse_motor(4,20000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 1); // 正转
+       rt_pin_write(motor1_2, 0);
+
+       rt_pin_write(motor2_1, 1); // 反转
+       rt_pin_write(motor2_2, 0);
+
+       rt_pin_write(motor3_1, 0); // 反转
+       rt_pin_write(motor3_2, 1);
+
+       rt_pin_write(motor4_1, 0); // 正转
+       rt_pin_write(motor4_2, 1);
+}
+
+// 控制电机左下平移
+void Motor_Bottom_left(void)
+{
+
+    set_pulse_motor(1,20000);
+    set_pulse_motor(2,0);
+    set_pulse_motor(3,20000);
+    set_pulse_motor(4,0);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 1); // 正转
+       rt_pin_write(motor1_2, 0);
+
+       rt_pin_write(motor2_1, 1); // 反转
+       rt_pin_write(motor2_2, 0);
+
+       rt_pin_write(motor3_1, 0); // 反转
+       rt_pin_write(motor3_2, 1);
+
+       rt_pin_write(motor4_1, 0); // 正转
+       rt_pin_write(motor4_2, 1);
+}
+
+// 控制电机右上平移
+void Motor_Top_right(void)
+{
+
+    set_pulse_motor(1,20000);
+    set_pulse_motor(2,0);
+    set_pulse_motor(3,20000);
+    set_pulse_motor(4,0);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 0); // 正转
+       rt_pin_write(motor1_2, 1);
+
+       rt_pin_write(motor2_1, 0); // 反转
+       rt_pin_write(motor2_2, 1);
+
+       rt_pin_write(motor3_1, 1); // 反转
+       rt_pin_write(motor3_2, 0);
+
+       rt_pin_write(motor4_1, 1); // 正转
+       rt_pin_write(motor4_2, 0);
+}
+
+// 控制电机右下平移
+void Motor_Bottom_right(void)
+{
+
+    set_pulse_motor(1,0);
+    set_pulse_motor(2,20000);
+    set_pulse_motor(3,0);
+    set_pulse_motor(4,20000);
+
+    // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
+       rt_pin_write(motor1_1, 0); // 正转
+       rt_pin_write(motor1_2, 1);
+
+       rt_pin_write(motor2_1, 0); // 反转
+       rt_pin_write(motor2_2, 1);
+
+       rt_pin_write(motor3_1, 1); // 反转
+       rt_pin_write(motor3_2, 0);
+
+       rt_pin_write(motor4_1, 1); // 正转
+       rt_pin_write(motor4_2, 0);
+}
+
+
+
 // 控制电机停止
 void Motor_stop(void)
 {

@@ -15,7 +15,7 @@
 
 int motor_entery(void *param)
 {
-    Motor_advance();
+    //Motor_advance();
     while(1)
     {
         // 写循环不要让线程空转,会占用cpu时间,导致其它线程没有运行时间

@@ -42,6 +42,32 @@ void Motor_advance(void );
 // 控制电机后退
 void Motor_backward(void);
 
+// 控制电机左转
+void Motor_left_turn(void);
+
+// 控制电机右转
+void Motor_right_turn(void);
+
+// 控制电机左平移
+void Motor_left_translate(void);
+
+// 控制电机右平移
+void Motor_right_translate(void);
+
+// 控制电机左上平移
+void Motor_Top_left(void);
+
+// 控制电机左下平移
+void Motor_Bottom_left(void);
+
+// 控制电机右上平移
+void Motor_Top_right(void);
+
+// 控制电机右下平移
+void Motor_Bottom_right(void);
+
+
+
 // 控制电机停止
 void Motor_stop(void);
 

@@ -8,7 +8,7 @@
  * 2024-11-25     print       the first version
  */
 #include "uart.h"
-
+#include "pwm.h"
 
 static rt_device_t serial_2;                /* 串口设备句柄 */
 struct serial_configure serial_2_config = RT_SERIAL_CONFIG_DEFAULT;  /* 初始化配置参数 */
@@ -24,6 +24,61 @@ rt_err_t rx_callback(rt_device_t dev,rt_size_t size){
     rt_sem_release(&sem);
     return RT_EOK;
 }
+
+//小车控制函数
+void smar_sepp(char* rx_buffer){
+    if(rx_buffer[0] == 'B'){
+                switch(rx_buffer[1]){
+                case '0':  //停车
+                    Motor_stop();
+                    break;
+                case '1':  //左转
+                    Motor_left_turn();
+                    break;
+                case '2':  //右转
+                    Motor_right_turn();
+                    break;
+                case '3':  //前进
+                    Motor_advance();
+                    break;
+                case '4':  //后退
+                    Motor_backward();
+                    break;
+                case '5':  //左上
+                    Motor_Top_left();
+                    break;
+                case '6':  //左下
+                    Motor_Bottom_left();
+                    break;
+                case '7':  //左平移
+                    Motor_left_translate();
+                    break;
+                case '8': //右平移
+                    Motor_right_translate();
+                    break;
+                case '9': //右上
+                    Motor_Top_right();
+                    break;
+                case 'a': //右下
+                    Motor_Bottom_right();
+                    break;
+                default:{
+                    //Stopthecar();
+                    }
+                }
+
+                return 1;
+
+
+            }else{
+
+
+                return 0;
+            }
+
+
+}
+
 
 int uart_entery(void* p){
     //查找设备
@@ -48,6 +103,7 @@ int uart_entery(void* p){
         rt_sem_take(&sem, RT_WAITING_FOREVER);
         len = rt_device_read(serial_2, 0, buff, rx_len);
         buff[len] = '\0';
+        smar_sepp(buff);
         rt_kprintf("buff:%s\n",buff);
     }
     return 0;
