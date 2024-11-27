@@ -8,7 +8,7 @@
  * 2024-11-25     print       the first version
  */
 #include "uart.h"
-#include "pwm.h"
+
 
 static rt_device_t serial_2;                /* 串口设备句柄 */
 struct serial_configure serial_2_config = RT_SERIAL_CONFIG_DEFAULT;  /* 初始化配置参数 */
@@ -30,18 +30,38 @@ void smar_sepp(char* rx_buffer){
     if(rx_buffer[0] == 'B'){
                 switch(rx_buffer[1]){
                 case '0':  //停车
+                    motor_v[0] = 0;
+                    motor_v[1] = 0;
+                    motor_v[2] = 0;
+                    motor_v[3] = 0;
                     Motor_stop();
                     break;
                 case '1':  //左转
+                    motor_v[0] = 300;
+                    motor_v[1] = 200;
+                    motor_v[2] = 300;
+                    motor_v[3] = 200;
                     Motor_left_turn();
                     break;
                 case '2':  //右转
+                    motor_v[0] = 200;
+                    motor_v[1] = 300;
+                    motor_v[2] = 200;
+                    motor_v[3] = 300;
                     Motor_right_turn();
                     break;
                 case '3':  //前进
+                    motor_v[0] = 300;
+                    motor_v[1] = 300;
+                    motor_v[2] = 300;
+                    motor_v[3] = 300;
                     Motor_advance();
                     break;
                 case '4':  //后退
+                    motor_v[0] = 300;
+                    motor_v[1] = 300;
+                    motor_v[2] = 300;
+                    motor_v[3] = 300;
                     Motor_backward();
                     break;
                 case '5':  //左上
@@ -68,8 +88,6 @@ void smar_sepp(char* rx_buffer){
                 }
 
                 return 1;
-
-
             }else{
 
 

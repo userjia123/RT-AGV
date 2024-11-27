@@ -13,7 +13,7 @@
 #include "rtthread.h"
 #include "board.h"
 #include <rtdevice.h>
-
+#include "pwm.h"
 
 #define SAMPLE_UART_NAME       "uart2"    /* 串口设备名称 */
 

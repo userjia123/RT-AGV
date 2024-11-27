@@ -10,11 +10,12 @@
 
 
 #include "motor.h"
-
+#include "pid.h"
 
 
 int motor_entery(void *param)
 {
+
     //Motor_advance();
     while(1)
     {

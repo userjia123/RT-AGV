@@ -9,10 +9,13 @@
  */
 
 #include "pwm.h"
-
+#include "pid.h"
+#include "encoder.h"
 
 // 这种局部文件的全局变量建议用static静态变量来加以限制
 static struct rt_device_pwm* pwm_dev;
+
+rt_int32_t motor_v[4];
 
 rt_uint32_t period = 55560;  // 周期，单位为纳秒
 rt_uint32_t pulse = 0;       // 初始脉冲宽度
@@ -25,6 +28,37 @@ rt_uint32_t pulse = 0;       // 初始脉冲宽度
 void set_pulse_motor(uint8_t id, rt_uint32_t pulse)
 {
     rt_err_t temp = rt_pwm_set(pwm_dev,id,period,pulse);
+
+    if (temp != RT_EOK) {
+        rt_kprintf("Failed to set PWM parameters for channel %d\n", pulse);
+    }
+}
+
+void set_pulse_motor_pid(uint8_t id, rt_uint32_t motor_v)
+{
+    pid* temp_pid;
+    switch(id){
+    case 1:{
+            temp_pid = pid_motor_1;
+            break;
+        }
+    case 2:{
+                temp_pid = pid_motor_2;
+                break;
+            }
+    case 3:{
+                temp_pid = pid_motor_3;
+                break;
+            }
+    case 4:{
+                temp_pid = pid_motor_4;
+                break;
+            }
+    default:
+        rt_kprintf("id eer");
+    }
+   pid_pwm(temp_pid, abs(seep[id]), motor_v);
+   rt_err_t temp = rt_pwm_set(pwm_dev,id,period,temp_pid->pwm);
 
     if (temp != RT_EOK) {
         rt_kprintf("Failed to set PWM parameters for channel %d\n", pulse);
@@ -47,10 +81,11 @@ void motor_init(void)
 // 控制电机前进
 void Motor_advance(void )
 {
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,20000);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,20000);
+//    set_pulse_motor_pid(1,v[0]);
+//    set_pulse_motor_pid(2,v[0]);
+//    set_pulse_motor_pid(3,v[0]);
+//    set_pulse_motor_pid(4,v[0]);
+
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
     rt_pin_write(motor1_1, 0); // 正转
@@ -70,10 +105,10 @@ void Motor_advance(void )
 void Motor_backward(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,20000);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,20000);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,20000);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,20000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 1); // 正转
@@ -93,10 +128,10 @@ void Motor_backward(void)
 void Motor_left_turn(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,10000);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,10000);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,10000);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,10000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 1); // 反转
@@ -116,10 +151,10 @@ void Motor_left_turn(void)
 void Motor_right_turn(void)
 {
 
-    set_pulse_motor(1,10000);
-    set_pulse_motor(2,20000);
-    set_pulse_motor(3,10000);
-    set_pulse_motor(4,20000);
+//    set_pulse_motor(1,10000);
+//    set_pulse_motor(2,20000);
+//    set_pulse_motor(3,10000);
+//    set_pulse_motor(4,20000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 0); // 正转
@@ -139,10 +174,10 @@ void Motor_right_turn(void)
 void Motor_left_translate(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,10000);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,10000);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,10000);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,10000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 0); // 正转
@@ -162,10 +197,10 @@ void Motor_left_translate(void)
 void Motor_right_translate(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,10000);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,10000);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,10000);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,10000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 1); // 正转
@@ -185,10 +220,10 @@ void Motor_right_translate(void)
 void Motor_Top_left(void)
 {
 
-    set_pulse_motor(1,0);
-    set_pulse_motor(2,20000);
-    set_pulse_motor(3,0);
-    set_pulse_motor(4,20000);
+//    set_pulse_motor(1,0);
+//    set_pulse_motor(2,20000);
+//    set_pulse_motor(3,0);
+//    set_pulse_motor(4,20000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 1); // 正转
@@ -208,10 +243,10 @@ void Motor_Top_left(void)
 void Motor_Bottom_left(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,0);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,0);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,0);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,0);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 1); // 正转
@@ -231,10 +266,10 @@ void Motor_Bottom_left(void)
 void Motor_Top_right(void)
 {
 
-    set_pulse_motor(1,20000);
-    set_pulse_motor(2,0);
-    set_pulse_motor(3,20000);
-    set_pulse_motor(4,0);
+//    set_pulse_motor(1,20000);
+//    set_pulse_motor(2,0);
+//    set_pulse_motor(3,20000);
+//    set_pulse_motor(4,0);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 0); // 正转
@@ -254,10 +289,10 @@ void Motor_Top_right(void)
 void Motor_Bottom_right(void)
 {
 
-    set_pulse_motor(1,0);
-    set_pulse_motor(2,20000);
-    set_pulse_motor(3,0);
-    set_pulse_motor(4,20000);
+//    set_pulse_motor(1,0);
+//    set_pulse_motor(2,20000);
+//    set_pulse_motor(3,0);
+//    set_pulse_motor(4,20000);
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
        rt_pin_write(motor1_1, 0); // 正转

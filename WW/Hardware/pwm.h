@@ -13,8 +13,9 @@
 #include <rtthread.h>
 #include <rtdevice.h>
 #include <board.h>
+#include <stdlib.h>
 
-
+extern rt_int32_t motor_v[4];
 
 #define PWM_DEV "pwm1"
 #define PWM_DEV_CH1 1
@@ -73,6 +74,6 @@ void Motor_stop(void);
 
 //int pwm_entery_init(void);
 
-
+void set_pulse_motor_pid(uint8_t id, rt_uint32_t pulse);
 
 #endif /* HARDWARE_PWM_H_ */

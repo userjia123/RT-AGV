@@ -17,6 +17,6 @@
 #include <board.h>
 
 #include "encoder.h"
-
+#include "pwm.h"
 
 #endif /* HARDWARE_OLED_THREAD_H_ */

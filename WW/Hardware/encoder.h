@@ -18,7 +18,7 @@
 extern rt_int32_t count[4];  //编码器计数值
 extern rt_int32_t seep[4];//电机速度
 
-static int encoder_count(int argc, char *argv[]);
+
 int Find_encode(void);
 int open_encode(void);
 void get_encode(void);
