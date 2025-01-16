@@ -1,0 +1,53 @@
+/*
+*********************************************************************************************************
+*
+*	模块名称 : HC-08蓝牙模块
+*	文件名称 : Serial.c
+*	版    本 : V1.1
+*	说    明 :串口通信
+*
+*  
+*********************************************************************************************************
+*/
+
+#include "Serial.h"
+#include <stdio.h>
+
+//缓存数组
+char rx_buffer[2];
+volatile uint8_t tx_complete = 1; //传输完成标志
+
+
+//重定向printf
+int fputc(int ch,FILE *fp){
+	if(tx_complete){
+		tx_complete = 0;
+		HAL_UART_Transmit_DMA(&huart7,(uint8_t*)&ch,1);
+		tx_complete = 1;
+	}
+	return ch;
+}
+
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+    if (huart == &huart7) {
+//		HAL_UART_Transmit_DMA(&huart7,(uint8_t*)rx_buffer,sizeof(rx_buffer));
+		printf("%s",rx_buffer);
+     
+		if(tx_complete){
+			// 重新启动DMA接收下一个数据包
+			HAL_UART_Receive_DMA(&huart7, (uint8_t*)rx_buffer, sizeof(rx_buffer));
+		}
+       
+    }
+}
+
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart) {
+    if (huart == &huart7) {
+        // 在传输完成后设置传输完成标志
+        tx_complete = 1;
+    }
+}
+
+
+
