@@ -12,21 +12,34 @@
 
 #include "Serial.h"
 #include <stdio.h>
-
+#include <stdarg.h>
 //缓存数组
 char rx_buffer[2];
 volatile uint8_t tx_complete = 1; //传输完成标志
-
+static uint8_t UartTxBuf[256]; // 发送缓冲区
 
 //重定向printf
 int fputc(int ch,FILE *fp){
 	if(tx_complete){
 		tx_complete = 0;
 		HAL_UART_Transmit_DMA(&huart7,(uint8_t*)&ch,1);
+		HAL_Delay(1);
 		tx_complete = 1;
 	}
 	return ch;
 }
+
+void USART1_DMA_printf(const char *format,...)
+{
+	uint16_t len;
+	va_list args;	
+	va_start(args,format);
+	len = vsnprintf((char*)UartTxBuf,sizeof(UartTxBuf)+1,(char*)format,args);
+	va_end(args);
+	HAL_UART_Transmit_DMA(&huart7, UartTxBuf, len);
+}
+
+
 
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {

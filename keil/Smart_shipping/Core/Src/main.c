@@ -20,13 +20,18 @@
 #include "main.h"
 #include "dma.h"
 #include "i2c.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
-#include <stdio.h>
+
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "ExternalModules.h"
 #include "OLED.h"
+#include <stdio.h>
+#include "Motor.h"
+#include "Encoder.h"
+#include "Serial.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -96,29 +101,83 @@ int main(void)
   MX_DMA_Init();
   MX_UART7_Init();
   MX_I2C1_Init();
+  MX_TIM1_Init();
+  MX_TIM2_Init();
+  MX_TIM3_Init();
+  MX_TIM4_Init();
+  MX_TIM5_Init();
+  MX_TIM8_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
+//开启定时中断
+HAL_TIM_Base_Start_IT(&htim4);
+
+//开启编码器计数模式
+HAL_TIM_Encoder_Start(&htim3,TIM_CHANNEL_ALL);
+HAL_TIM_Encoder_Start(&htim2,TIM_CHANNEL_ALL);
+HAL_TIM_Encoder_Start(&htim5,TIM_CHANNEL_ALL);
+HAL_TIM_Encoder_Start(&htim8,TIM_CHANNEL_ALL);
+
+//pwm输出
+HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_1);
+HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
+HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_3);
+HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_4);
+
 
 //DMA串口通信(蓝牙)
 HAL_UART_Receive_DMA(&huart7,(uint8_t*)rx_buffer,sizeof(rx_buffer));
 
 //OLED初始化
 OLED_Init();
-OLED_ShowString(5,4,message,OLED_8X16);
-OLED_Update();
+//OLED_ShowString(5,4,message,OLED_8X16);
+//OLED_Update();
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  //output_pwm(&Motor_1,200);
   
+  Compute_PID_init();
+  Motor_advance();
+  
+ 
   
   while (1)
   {
-	  printf("hello");
-
+	  
+	  Motor_Actuators(&Motor_1);
+//	  Motor_Actuators(&Motor_2);
+//	  Motor_Actuators(&Motor_3);
+//	  Motor_Actuators(&Motor_4);
+	  //printf("hello");
+//	  //目标电机pwm
+	OLED_ShowSignedNum(50,0,Motor_1.OUT_PWM,5,OLED_6X8);
+	OLED_ShowSignedNum(50,15,Motor_2.OUT_PWM,5,OLED_6X8);
+	OLED_ShowSignedNum(50,30,Motor_3.OUT_PWM,5,OLED_6X8);
+	OLED_ShowSignedNum(50,45,Motor_4.OUT_PWM,5,OLED_6X8);
+	 
+  //实际电机速度 
+	OLED_ShowSignedNum(2,0,Motor_1.Current_speed,5,OLED_6X8);
+	OLED_ShowSignedNum(2,15,Motor_2.Current_speed,5,OLED_6X8);
+	OLED_ShowSignedNum(2,30,Motor_3.Current_speed,5,OLED_6X8);
+	OLED_ShowSignedNum(2,45,Motor_4.Current_speed,5,OLED_6X8);	  
+	  
+//	    //当前速度
+//	OLED_ShowSignedNum(50,0,Motor_1.Current_speed,5,OLED_8X16);
+//	OLED_ShowSignedNum(50,15,Motor_2.Current_speed,5,OLED_8X16);
+//	OLED_ShowSignedNum(50,30,Motor_3.Current_speed,5,OLED_8X16);
+//	OLED_ShowSignedNum(50,45,Motor_4.Current_speed,5,OLED_8X16);
+	OLED_Update();
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+	//printf("%d,%d\n",Motor_1.Target_speed,Motor_1.Current_speed);
+	USART1_DMA_printf("%d,%d\n",Motor_1.Target_speed,Motor_1.Current_speed);
+	
+	
+	
   }
   /* USER CODE END 3 */
 }

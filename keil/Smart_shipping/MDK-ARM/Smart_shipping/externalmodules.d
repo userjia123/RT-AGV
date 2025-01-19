@@ -31,4 +31,6 @@ smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_
 smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c_ex.h
 smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
 smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
+smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
+smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 smart_shipping\externalmodules.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
