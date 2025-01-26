@@ -3,7 +3,7 @@
 <title>Static Call Graph - [Smart_shipping\Smart_shipping.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image Smart_shipping\Smart_shipping.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Sun Jan 19 16:45:31 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Mon Jan 27 01:11:50 2025
 <BR><P>
 <H3>Maximum Stack Usage =        176 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -599,13 +599,11 @@ Global Symbols
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> startup_stm32f429xx.o(RESET)
 </UL>
-<P><STRONG><a name="[bb]"></a>Compute_PID</STRONG> (Thumb, 118 bytes, Stack size 8 bytes, encoder.o(i.Compute_PID))
-<BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = Compute_PID
-</UL>
-<BR>[Called By]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PeriodElapsedCallback
+<P><STRONG><a name="[bb]"></a>Compute_PID</STRONG> (Thumb, 152 bytes, Stack size 0 bytes, encoder.o(i.Compute_PID))
+<BR><BR>[Called By]<UL><LI><a href="#[ae]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PeriodElapsedCallback
 </UL>
 
-<P><STRONG><a name="[10c]"></a>Compute_PID_init</STRONG> (Thumb, 100 bytes, Stack size 0 bytes, encoder.o(i.Compute_PID_init))
+<P><STRONG><a name="[10c]"></a>Compute_PID_init</STRONG> (Thumb, 134 bytes, Stack size 0 bytes, encoder.o(i.Compute_PID_init))
 <BR><BR>[Called By]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
@@ -1020,7 +1018,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[ae]"></a>HAL_TIM_PeriodElapsedCallback</STRONG> (Thumb, 358 bytes, Stack size 56 bytes, encoder.o(i.HAL_TIM_PeriodElapsedCallback))
+<P><STRONG><a name="[ae]"></a>HAL_TIM_PeriodElapsedCallback</STRONG> (Thumb, 304 bytes, Stack size 56 bytes, encoder.o(i.HAL_TIM_PeriodElapsedCallback))
 <BR><BR>[Stack]<UL><LI>Max Depth = 144<LI>Call Chain = HAL_TIM_PeriodElapsedCallback &rArr; __aeabi_dmul &rArr; _double_epilogue &rArr; _double_round
 </UL>
 <BR>[Calls]<UL><LI><a href="#[80]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_i2d
@@ -1376,7 +1374,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[10d]"></a>Motor_advance</STRONG> (Thumb, 42 bytes, Stack size 8 bytes, motor.o(i.Motor_advance))
+<P><STRONG><a name="[10d]"></a>Motor_advance</STRONG> (Thumb, 44 bytes, Stack size 8 bytes, motor.o(i.Motor_advance))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = Motor_advance
 </UL>
 <BR>[Called By]<UL><LI><a href="#[65]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main

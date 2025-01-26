@@ -215,16 +215,16 @@ void Motor4_Backward(void)
 *	函 数 名: Motor_advance
 *	功能说明: 控制4个轮子的前进(700)
 *	形    参: 无
-*	返 回 值: 无
+*	返 回 值: 无         
 *********************************************************************************************************
 */
- 
+  //76 152 228 304 380 456 - 533 609 685  761 837
  void Motor_advance(void){
     // 所有轮子都向前
-	 Motor_1.Target_speed = 300;
-	 Motor_2.Target_speed = 300;
-	 Motor_3.Target_speed = 300;
-	 Motor_4.Target_speed = 300;
+	 Motor_1.Target_speed = 24;
+	 Motor_2.Target_speed = 80;
+	 Motor_3.Target_speed = 120;
+	 Motor_4.Target_speed = 120;
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
 	 Motor_1.direction = -1;

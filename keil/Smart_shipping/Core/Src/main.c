@@ -137,12 +137,10 @@ OLED_Init();
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  //output_pwm(&Motor_1,200);
+  //output_pwm(&Motor_1,80);
   
   Compute_PID_init();
   Motor_advance();
-  
- 
   
   while (1)
   {
