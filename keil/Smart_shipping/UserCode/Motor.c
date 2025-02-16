@@ -221,10 +221,10 @@ void Motor4_Backward(void)
   //76 152 228 304 380 456 - 533 609 685  761 837
  void Motor_advance(void){
     // 所有轮子都向前
-	 Motor_1.Target_speed = 24;
-	 Motor_2.Target_speed = 80;
-	 Motor_3.Target_speed = 120;
-	 Motor_4.Target_speed = 120;
+	 Motor_1.Target_speed = 30;
+	 Motor_2.Target_speed = 20;
+	 Motor_3.Target_speed = 20;
+	 Motor_4.Target_speed = 20;
 
     // 设置电机方向，假设1IN1和1IN2是成对控制一个电机的方向
 	 Motor_1.direction = -1;

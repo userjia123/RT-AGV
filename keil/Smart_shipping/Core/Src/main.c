@@ -53,7 +53,8 @@
 
 /* USER CODE BEGIN PV */
 
-extern char rx_buffer[2];
+extern char rx7_buffer[2];
+extern char rx2_buffer[2];
 char message[] = "Hello world";
 
 /* USER CODE END PV */
@@ -108,9 +109,11 @@ int main(void)
   MX_TIM5_Init();
   MX_TIM8_Init();
   MX_USART2_UART_Init();
+  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
 //开启定时中断
 HAL_TIM_Base_Start_IT(&htim4);
+HAL_TIM_Base_Start_IT(&htim6);
 
 //开启编码器计数模式
 HAL_TIM_Encoder_Start(&htim3,TIM_CHANNEL_ALL);
@@ -126,7 +129,9 @@ HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_4);
 
 
 //DMA串口通信(蓝牙)
-HAL_UART_Receive_DMA(&huart7,(uint8_t*)rx_buffer,sizeof(rx_buffer));
+HAL_UART_Receive_DMA(&huart7,(uint8_t*)rx7_buffer,sizeof(rx7_buffer));
+//DMA串口通信(WiFi)
+HAL_UART_Receive_DMA(&huart2,(uint8_t*)rx2_buffer,sizeof(rx2_buffer));
 
 //OLED初始化
 OLED_Init();
@@ -172,8 +177,8 @@ OLED_Init();
 
     /* USER CODE BEGIN 3 */
 	//printf("%d,%d\n",Motor_1.Target_speed,Motor_1.Current_speed);
-	USART1_DMA_printf("%d,%d\n",Motor_1.Target_speed,Motor_1.Current_speed);
-	
+	USART7_DMA_printf("%d,%d\n",Motor_1.Target_speed,Motor_1.Current_speed);
+	//USART7_DMA_printf("%c,%c\n",rx2_buffer[0],rx2_buffer[1]);
 	
 	
   }

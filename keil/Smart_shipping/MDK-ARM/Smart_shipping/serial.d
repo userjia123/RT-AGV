@@ -35,5 +35,6 @@ smart_shipping\serial.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_e
 smart_shipping\serial.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 smart_shipping\serial.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 smart_shipping\serial.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
+smart_shipping\serial.o: ..\UserCode\ExternalModules.h
 smart_shipping\serial.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
 smart_shipping\serial.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdarg.h
