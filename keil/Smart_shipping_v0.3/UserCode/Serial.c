@@ -37,25 +37,39 @@ void USART2_DMA_printf(const char *format, ...) {
     HAL_UART_Transmit_DMA(&huart2, UartTxBuf, len);
 }
 
-//void websocket(void){
-//	//发送数据
-//  char json_data[128];
-//  int progress = 50;  // 示例进度值
-//  snprintf(json_data, sizeof(json_data), 
-//    "{\"type\":\"processing\",\"progress\":%d,\"status\":\"运行中\"}\r\n",
-//    progress);
 
-//  // 发送数据长度
-//  char cipsend_cmd[64];
-//  snprintf(cipsend_cmd, sizeof(cipsend_cmd), "AT+CIPSEND=%d\r\n", strlen(json_data));
-//  ESP_SendCommand(cipsend_cmd);
-//  HAL_Delay(1000);
+/* ********************************************************--websocket--****************************************************** */
+#define RX_BUFFER_SIZE 4 //接收最长大小
+uint8_t websocket_rt[RX_BUFFER_SIZE];//接收缓冲区
+volatile uint8_t dataReceivedFlag = 0;//数据接收完成标志
 
-//  // 发送实际数据
-//  ESP_SendCommand(json_data);
-//  HAL_Delay(1000);
-//	
-//}
+
+void websocket_tx(void){
+	//发送数据
+	int8_t num =10;
+	while(num--){
+		USART2_DMA_printf("{\"type\":\"processing\",\"progress\":56,\"status\":\"Running\"}\r\n");
+		Delay_s(1);
+
+		USART2_DMA_printf("{\"type\":\"transport\",\"location\":\"A\",\"status\":\"Running\",\"task\":\"B\"}\r\n");
+		Delay_s(1);
+
+		USART2_DMA_printf("{\"type\":\"material\",\"location\":1000,\"status\":\"500\"}\r\n");
+		Delay_s(1);
+
+		USART2_DMA_printf("{\"type\":\"inventory\",\"location\":2000,\"status\":\"300\"}\r\n");
+		Delay_s(1);
+	}
+		
+
+	
+}
+
+void websocket_rx(void){
+	
+	HAL_UART_Receive_DMA(&huart2,websocket_rt,RX_BUFFER_SIZE);
+	
+}
 
 
 

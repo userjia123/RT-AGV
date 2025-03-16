@@ -32,6 +32,14 @@ extern "C" {
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
+// 宏定义
+#define RX_BUFFER_SIZE 4
+
+// 全局变量声明
+extern uint8_t websocket_rt[RX_BUFFER_SIZE]; // 数组大小必须与定义一致
+extern volatile uint8_t dataReceivedFlag;
+
+
 /* USER CODE END Includes */
 
 /* Exported types ------------------------------------------------------------*/
@@ -57,6 +65,22 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define M2_A_Pin GPIO_PIN_5
+#define M2_A_GPIO_Port GPIOA
+#define PWM_1_Pin GPIO_PIN_8
+#define PWM_1_GPIO_Port GPIOA
+#define PWM_2_Pin GPIO_PIN_9
+#define PWM_2_GPIO_Port GPIOA
+#define PWM_3_Pin GPIO_PIN_10
+#define PWM_3_GPIO_Port GPIOA
+#define PWM_4_Pin GPIO_PIN_11
+#define PWM_4_GPIO_Port GPIOA
+#define M2_B_Pin GPIO_PIN_3
+#define M2_B_GPIO_Port GPIOB
+#define M1_A_Pin GPIO_PIN_4
+#define M1_A_GPIO_Port GPIOB
+#define M1_B_Pin GPIO_PIN_5
+#define M1_B_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

@@ -20,6 +20,7 @@
 #include "main.h"
 #include "dma.h"
 #include "i2c.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
@@ -37,6 +38,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+
+
 
 /* USER CODE END PD */
 
@@ -95,26 +98,36 @@ int main(void)
   MX_I2C1_Init();
   MX_UART7_Init();
   MX_USART2_UART_Init();
+  MX_TIM1_Init();
+  MX_TIM2_Init();
+  MX_TIM3_Init();
+  MX_TIM4_Init();
+  MX_TIM5_Init();
+  MX_TIM8_Init();
   /* USER CODE BEGIN 2 */
+  
+//OLED初始化
 
+  OLED_Init();
+  
+//websocket客户端开启
+  websocket_rx();
+
+   
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  if(dataReceivedFlag){
+		  dataReceivedFlag = 0;
+		  OLED_ShowString(10,10,(char*)websocket_rt,OLED_8X16);
+		  OLED_Update();
+		 websocket_tx();
+	  }
 	  
-USART2_DMA_printf("{\"type\":\"processing\",\"progress\":56,\"status\":\"Running\"}\r\n");
-HAL_Delay(500);
-
-USART2_DMA_printf("{\"type\":\"transport\",\"location\":\"A\",\"status\":\"Running\",\"task\":\"B\"}\r\n");
-HAL_Delay(500);
-
-USART2_DMA_printf("{\"type\":\"material\",\"location\":1000,\"status\":\"500\"}\r\n");
-HAL_Delay(500);
-
-USART2_DMA_printf("{\"type\":\"inventory\",\"location\":2000,\"status\":\"300\"}\r\n");
-HAL_Delay(3000);
+	   
 	 
     /* USER CODE END WHILE */
 

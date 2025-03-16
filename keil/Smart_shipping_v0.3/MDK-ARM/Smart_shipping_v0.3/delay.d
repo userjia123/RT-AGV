@@ -1,4 +1,4 @@
-smart_shipping_v0.3\delay.o: ..\Utilities\Delay.c
+smart_shipping_v0.3\delay.o: ..\Utilities_\Delay.c
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 smart_shipping_v0.3\delay.o: ../Core/Inc/stm32f4xx_hal_conf.h
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
@@ -29,5 +29,7 @@ smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c_ex.h
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
+smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
+smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 smart_shipping_v0.3\delay.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-smart_shipping_v0.3\delay.o: ..\Utilities\Delay.h
+smart_shipping_v0.3\delay.o: ..\Utilities_\Delay.h

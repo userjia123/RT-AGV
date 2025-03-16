@@ -1,4 +1,4 @@
-smart_shipping_v0.3\oled.o: ..\Utilities\OLED.c
+smart_shipping_v0.3\oled.o: ..\Utilities_\OLED.c
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 smart_shipping_v0.3\oled.o: ../Core/Inc/stm32f4xx_hal_conf.h
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h
@@ -29,11 +29,13 @@ smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c_ex.h
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
+smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
+smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 smart_shipping_v0.3\oled.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-smart_shipping_v0.3\oled.o: ..\Utilities\OLED.h
-smart_shipping_v0.3\oled.o: ..\Utilities\OLED_Data.h
+smart_shipping_v0.3\oled.o: ..\Utilities_\OLED.h
+smart_shipping_v0.3\oled.o: ..\Utilities_\OLED_Data.h
 smart_shipping_v0.3\oled.o: D:\Keil5\ARM\ARMCC\Bin\..\include\string.h
 smart_shipping_v0.3\oled.o: D:\Keil5\ARM\ARMCC\Bin\..\include\math.h
 smart_shipping_v0.3\oled.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
 smart_shipping_v0.3\oled.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdarg.h
-smart_shipping_v0.3\oled.o: ..\Utilities\Delay.h
+smart_shipping_v0.3\oled.o: ..\Utilities_\Delay.h

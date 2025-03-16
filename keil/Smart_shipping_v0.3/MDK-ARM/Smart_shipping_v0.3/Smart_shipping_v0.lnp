@@ -9,6 +9,7 @@
 "smart_shipping_v0.3\gpio.o"
 "smart_shipping_v0.3\dma.o"
 "smart_shipping_v0.3\i2c.o"
+"smart_shipping_v0.3\tim.o"
 "smart_shipping_v0.3\usart.o"
 "smart_shipping_v0.3\stm32f4xx_it.o"
 "smart_shipping_v0.3\stm32f4xx_hal_msp.o"

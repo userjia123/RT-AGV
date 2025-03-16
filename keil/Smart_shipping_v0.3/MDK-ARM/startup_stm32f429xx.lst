@@ -885,10 +885,9 @@ ARM Macro Assembler    Page 14
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp.sp --apcs=
 interwork --depend=smart_shipping_v0.3\startup_stm32f429xx.d -osmart_shipping_v
 0.3\startup_stm32f429xx.o -I.\RTE\_Smart_shipping_v0.3 -ID:\Keil5\ARM\PACK\ARM\
-CMSIS\5.9.0\CMSIS\Core\Include -ID:\Keil5\ARM\PACK\GigaDevice\GD32F4xx_DFP\3.2.
-0\Device\F4XX\Include --predefine="__UVISION_VERSION SETA 539" --predefine="_RT
-E_ SETA 1" --predefine="GD32F470 SETA 1" --predefine="_RTE_ SETA 1" --list=star
-tup_stm32f429xx.lst startup_stm32f429xx.s
+CMSIS\5.9.0\CMSIS\Core\Include -IDevice\F4XX\Include --predefine="__UVISION_VER
+SION SETA 539" --predefine="_RTE_ SETA 1" --predefine="_RTE_ SETA 1" --list=sta
+rtup_stm32f429xx.lst startup_stm32f429xx.s
 
 
 
@@ -2079,4 +2078,4 @@ Symbol: __use_two_region_memory
       None
 Comment: __use_two_region_memory unused
 3 symbols
-457 symbols in table
+456 symbols in table
