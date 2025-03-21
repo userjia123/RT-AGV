@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能枸杞运输平台</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <h1>智能枸杞运输平台</h1>
+    </header>
+     <!-- 在header标签后添加 -->
+<button id="sendCommandButton" class="command-button">发送指令到STM32</button>
+    <main class="dashboard">
+        <section class="card processing-card">
+            <h2>枸杞车间加工状况</h2>
+            <div class="card-content" id="processing-info"></div>
+        </section>
+        <section class="card transport-card">
+            <h2>小车运输情况</h2>
+            <div class="card-content" id="transport-info"></div>
+        </section>
+        <section class="card material-card">
+            <h2>枸杞加工材料需求</h2>
+            <div class="card-content" id="material-info"></div>
+        </section>
+        <section class="card inventory-card">
+            <h2>库存情况</h2>
+            <div class="card-content" id="inventory-info"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
