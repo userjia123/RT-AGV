@@ -1,0 +1,7 @@
+[
+ {
+  "path": "/packages/peripherals/rosserial", 
+  "ver": "melodic-v1.0.0", 
+  "name": "ROSSERIAL"
+ }
+]
