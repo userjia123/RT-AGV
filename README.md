@@ -19,19 +19,68 @@
 软件架构说明
 软件平台:RT-ThreadStudio
 RT-Thread版本:rtthread4.1.1
+![RT-Thread版本](imgimage.png)
 ros平台:Ubuntu20.04
+引脚:
+PWM输出:
+TIM1:
+CH_1:PWM1.PE9
+CH_2:PWM2.PE11
+CH_3:PWM3.PE13
+CH_4:PWM4.PE14
+
+编码器1:
+TIM3:PA6 PB5
+编码器2:
+TIM3:PD12 PD13
+编码器3:
+TIM3:PA0 PA1
+编码器4:
+TIM3:PC6 PC7
+UART2:TXPA2 RXPA3
+UART3:TXPD8 RXPD9
+UART4:TXPC10 RXPC11
+UART5:TXPC12 RXPD2
+I2C1:SCLPB6 SDAPB7
+I2C2:SCLPB10 SDAPB11
+I2C3:SCLPA8 SDAPC9
+
+电机方向:
+1IN1:PA4  1IN2:PC4
+2IN1:PB0  2IN2:PE7
+3IN1:PE15 3IN2:PB13
+4IN1:PB15 4IN2:PD11
+
+循迹:
+PD13(XJ01)
+PC8(XJ02)
+PC12(XJ03)
+PD2(XJ04)
+PE6(XJ05)
+
+超声波模块:
+PC5(ECHO)
+PB1(TRIQ)
+
+按钮:
+PE5(KEY_S)
+PE3(KEY_M)
+led:
+PC0(LED_S)
+PC2(LED_M)
+PE1(LED_L)
 
 
 #### 安装教程
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+1.  [RT-Thread版本](https://blog.csdn.net/2301_80066900/article/details/144024976?spm=1001.2014.3001.5501)
+2.  [RT-Thread移植rosserial](https://blog.csdn.net/2301_80066900/article/details/148366263?spm=1001.2014.3001.5501)
+3.  [DRL-robot-navigation](https://blog.csdn.net/2301_80066900/article/details/152459606?spm=1001.2014.3001.5501)
 
 #### 使用说明
 
-1.  xxxx
-2.  xxxx
+1.  ros-noetic
+2.  rtthread4.1.1
 3.  xxxx
 
 #### 参与贡献
