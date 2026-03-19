@@ -19,7 +19,7 @@
 软件架构说明
 软件平台:RT-ThreadStudio
 RT-Thread版本:rtthread4.1.1
-![RT-Thread版本](imgimage.png)
+![RT-Thread](img222image.png)
 ros平台:Ubuntu20.04
 引脚:
 PWM输出:
