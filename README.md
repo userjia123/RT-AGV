@@ -81,6 +81,7 @@ PE1(LED_L)
 ros导航中有使用传统算法进行局部路径规划,也有通过强化学习与传统方法进行结合,但是实际效果与强化学习效果挂钩,
 我代码中训练了400多轮,但是效果只在强化学习的环境中,其规划效果强于传统算法.
 ![强化学习](73b41c7535828801544b48c93a636f93.jpg)
+![强化学习测试](imgimage.png)
 1.  ros-noetic
 2.  rtthread4.1.1
 3.  git clone https://gitee.com/su-jinx/User.git
