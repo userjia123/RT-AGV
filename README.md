@@ -82,16 +82,19 @@ ros导航中有使用传统算法进行局部路径规划,也有通过强化学�
 我代码中训练了400多轮,但是效果只在强化学习的环境中,其规划效果强于传统算法.
 ![强化学习](73b41c7535828801544b48c93a636f93.jpg)
 ![强化学习测试](imgimage.png)
+前端:
+默认账户:username === "admin" && password === "admin123"
+![前端](imgqianimage.png)
+![qt](imgqian1image.png)
 1.  ros-noetic
 2.  rtthread4.1.1
 3.  git clone https://gitee.com/su-jinx/User.git
 
 #### 参与贡献
+web端参考
+1.  [web前端](https://gitee.com/medicalprogrammer/agv-web-visible/tree/master/)
+2.  [web后端](https://gitee.com/medicalprogrammer/dispatch-server)
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
 
 
 #### 特技
