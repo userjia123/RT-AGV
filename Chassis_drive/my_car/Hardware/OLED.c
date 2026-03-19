@@ -19,13 +19,21 @@
   */
 
 
-#include "stm32f4xx_hal.h"
+#include <rtthread.h>
+#include <rtdevice.h>
+#include <board.h>
 #include "OLED.h"
 #include <string.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include "Delay.h"                   
+
+
+#define SCL GET_PIN(B,6)
+#define SDA GET_PIN(B,7)
+
+struct rt_i2c_bus_device *i2c_bus;
 
 /**
   * 数据存储格式：
@@ -57,7 +65,7 @@
   * 横向向右为X轴，取值范围：0~127
   * 纵向向下为Y轴，取值范围：0~63
   * 
-  *       0             X轴           127 
+  *       0             X轴           127
   *      .------------------------------->
   *    0 |
   *      |
@@ -99,12 +107,13 @@ uint8_t OLED_DisplayBuf[8][128];
 void OLED_W_SCL(uint8_t BitValue)
 {
 	/*根据BitValue的值，将SCL置高电平或者低电平*/
-	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, (GPIO_PinState)(BitValue));
+    rt_pin_write(SCL, (rt_base_t)BitValue);
+	//HAL_GPIO_WritePin(GPIOB, GPIO_PIN_6, (GPIO_PinState)(BitValue));
 //	GPIO_WriteBit(GPIOB, GPIO_Pin_8, (BitAction)BitValue);
 	
 	/*如果单片机速度过快，可在此添加适量延时，以避免超出I2C通信的最大速度*/
 	//...
-	Delay_us(2);
+
 }
 
 /**
@@ -118,12 +127,13 @@ void OLED_W_SCL(uint8_t BitValue)
 void OLED_W_SDA(uint8_t BitValue)
 {
 	/*根据BitValue的值，将SDA置高电平或者低电平*/
-	HAL_GPIO_WritePin(GPIOB,GPIO_PIN_7,(GPIO_PinState)(BitValue));
+    rt_pin_write(SDA, (rt_base_t)BitValue);
+	//HAL_GPIO_WritePin(GPIOB,GPIO_PIN_7,(GPIO_PinState)(BitValue));
 //	GPIO_WriteBit(GPIOB, GPIO_Pin_9, (BitAction)BitValue);
 	
 	/*如果单片机速度过快，可在此添加适量延时，以避免超出I2C通信的最大速度*/
 	//...
-	Delay_us(2);
+
 }
 
 /**
@@ -144,19 +154,24 @@ void OLED_GPIO_Init(void)
 //	}
 	
 	/*将SCL和SDA引脚初始化为开漏模式*/
-   __HAL_RCC_GPIOB_CLK_ENABLE();
-	
-	GPIO_InitTypeDef GPIO_InitStructure;
-	GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
-	GPIO_InitStructure.Pin = GPIO_PIN_6|GPIO_PIN_7;
-	GPIO_InitStructure.Speed = GPIO_SPEED_FREQ_HIGH;
+//   __HAL_RCC_GPIOB_CLK_ENABLE();
+//
+//	GPIO_InitTypeDef GPIO_InitStructure;
+//	GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_OD;
+//	GPIO_InitStructure.Pin = GPIO_PIN_6|GPIO_PIN_7;
+//	GPIO_InitStructure.Speed = GPIO_SPEED_FREQ_HIGH;
+//
+//	HAL_GPIO_Init(GPIOB,&GPIO_InitStructure);
 
-	HAL_GPIO_Init(GPIOB,&GPIO_InitStructure);
-	
+    rt_pin_mode(SCL, PIN_MODE_OUTPUT_OD);
+    rt_pin_mode(SDA, PIN_MODE_OUTPUT_OD);
 	/*释放SCL和SDA*/
 	OLED_W_SCL(1);
 	OLED_W_SDA(1);
-	
+
+//    i2c_bus = (struct rt_i2c_bus_device*)rt_device_find("i2c1");
+//	if(i2c_bus == NULL)
+//	    rt_kprintf("find i2c Error!\n");
 	
 }
 
@@ -225,6 +240,23 @@ void OLED_WriteCommand(uint8_t Command)
 	OLED_I2C_SendByte(0x00);		//控制字节，给0x00，表示即将写命令
 	OLED_I2C_SendByte(Command);		//写入指定的命令
 	OLED_I2C_Stop();				//I2C终止
+
+//	rt_uint8_t buf[2];
+//    struct rt_i2c_msg msgs;
+//
+//    buf[0] = 0x00;
+//    buf[1] = Command;
+//
+//    msgs.addr = 0x78;
+//    msgs.flags = RT_I2C_WR;
+//    msgs.buf = buf;
+//    msgs.len = 2;
+//
+//    /* 调用I2C设备接口传输数据 */
+//    if(rt_i2c_transfer(i2c_bus, &msgs, 1) == 1)
+//         rt_kprintf("I2C cmd Ok!\n");
+//    else rt_kprintf("I2C cmd error!\n");
+
 }
 
 /**
@@ -236,7 +268,7 @@ void OLED_WriteCommand(uint8_t Command)
 void OLED_WriteData(uint8_t *Data, uint8_t Count)
 {
 	uint8_t i;
-	
+
 	OLED_I2C_Start();				//I2C起始
 	OLED_I2C_SendByte(0x78);		//发送OLED的I2C从机地址
 	OLED_I2C_SendByte(0x40);		//控制字节，给0x40，表示即将写数据
@@ -246,6 +278,23 @@ void OLED_WriteData(uint8_t *Data, uint8_t Count)
 		OLED_I2C_SendByte(Data[i]);	//依次发送Data的每一个数据
 	}
 	OLED_I2C_Stop();				//I2C终止
+
+//	rt_uint8_t *buf = (rt_uint8_t *)rt_malloc(sizeof(uint8_t)*(Count + 1));
+//    struct rt_i2c_msg msgs;
+//
+//    buf[0] = 0x40; //cmd
+//    memcpy(buf + 1,Data,Count);
+//
+//    msgs.addr = 0x78;
+//    msgs.flags = RT_I2C_WR;
+//    msgs.buf = buf;
+//    msgs.len = Count + 1;
+//
+//    /* 调用I2C设备接口传输数据 */
+//    if(rt_i2c_transfer(i2c_bus, &msgs, 1) == 1)
+//        rt_kprintf("I2C data Ok!\n");
+//    else rt_kprintf("I2C data error!\n");
+//    rt_free(buf);
 }
 
 /*********************通信协议*/
@@ -621,7 +670,7 @@ void OLED_ShowString(int16_t X, int16_t Y, char *String, uint8_t FontSize)
 void OLED_ShowNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
 	uint8_t i;
-	for (i = 0; i < Length; i++)		//遍历数字的每一位							
+	for (i = 0; i < Length; i++)		//遍历数字的每一位
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
 		/*Number / OLED_Pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
@@ -658,7 +707,7 @@ void OLED_ShowSignedNum(int16_t X, int16_t Y, int32_t Number, uint8_t Length, ui
 		Number1 = -Number;					//Number1等于Number取负
 	}
 	
-	for (i = 0; i < Length; i++)			//遍历数字的每一位								
+	for (i = 0; i < Length; i++)			//遍历数字的每一位
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
 		/*Number1 / OLED_Pow(10, Length - i - 1) % 10 可以十进制提取数字的每一位*/
@@ -717,7 +766,7 @@ void OLED_ShowHexNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint
 void OLED_ShowBinNum(int16_t X, int16_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
 {
 	uint8_t i;
-	for (i = 0; i < Length; i++)		//遍历数字的每一位	
+	for (i = 0; i < Length; i++)		//遍历数字的每一位
 	{
 		/*调用OLED_ShowChar函数，依次显示每个数字*/
 		/*Number / OLED_Pow(2, Length - i - 1) % 2 可以二进制提取数字的每一位*/
@@ -1124,10 +1173,10 @@ void OLED_DrawTriangle(int16_t X0, int16_t Y0, int16_t X1, int16_t Y1, int16_t X
 		
 		/*最小最大坐标之间的矩形为可能需要填充的区域*/
 		/*遍历此区域中所有的点*/
-		/*遍历X坐标*/		
+		/*遍历X坐标*/
 		for (i = minx; i <= maxx; i ++)
 		{
-			/*遍历Y坐标*/	
+			/*遍历Y坐标*/
 			for (j = miny; j <= maxy; j ++)
 			{
 				/*调用OLED_pnpoly，判断指定点是否在指定三角形之中*/
