@@ -1,0 +1,9 @@
+free_thresh: 0.196
+image: map.pgm
+negate: 0
+occupied_thresh: 0.65
+origin:
+- -44.950538635253906
+- -60.4907112121582
+- 0.0
+resolution: 0.05
