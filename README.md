@@ -81,7 +81,7 @@ PE1(LED_L)
 
 1.  ros-noetic
 2.  rtthread4.1.1
-3.  xxxx
+3.  git clone https://gitee.com/su-jinx/User.git
 
 #### 参与贡献
 
