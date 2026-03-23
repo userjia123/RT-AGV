@@ -83,9 +83,43 @@ ros导航中有使用传统算法进行局部路径规划,也有通过强化学�
 ![强化学习](73b41c7535828801544b48c93a636f93.jpg)
 ![强化学习测试](imgimage.png)
 前端:
-默认账户:username === "admin" && password === "admin123"
+### 安装
+Ubuntu执行:
+
+1. `sudo apt update`
+2. `sudo apt install ros-noetic-rosbridge-suite`
+3. `sudo apt install ros-noetic-tf2-web-republisher`
+4. `sudo apt install ros-noetic-map-server`
+
+vue环境:
+
+1. `yarn add roslib`
+2. `yarn add --dev @types/roslib`
+
+# 前端
+`yarn serve`
+
+# 后端
+
+`yarn map-server`
+
+格式错误:
+1. - npx eslint --fix src/views/RosMapView.vue
+
+### 登录界面默认账户:username === "admin" && password === "admin123"
+
 ![前端](imgqianimage.png)
-![qt](imgqian1image.png)
+
+前端ros控制中心
+![web_ros](rosweb1image.png)
+
+1. 连接小车:输入ros端ip地址点击连接.连接之间确保ros端运行`roslaunch rosbridge_server rosbridge_websocket.launch`
+2. 操作模式:查看 设置目标点 设置初始位置
+3. 显示模式:可以切换自由缩放模式和自动铺满模式
+4. 保存地图:保存地图之前确保打开后端服务
+
+
+
 1.  ros-noetic
 2.  rtthread4.1.1
 3.  git clone https://gitee.com/su-jinx/User.git
@@ -93,7 +127,7 @@ ros导航中有使用传统算法进行局部路径规划,也有通过强化学�
 #### 参与贡献
 web端参考
 1.  [web前端](https://gitee.com/medicalprogrammer/agv-web-visible/tree/master/)
-2.  [web后端](https://gitee.com/medicalprogrammer/dispatch-server)
+
 
 
 
