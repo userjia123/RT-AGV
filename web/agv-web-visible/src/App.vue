@@ -30,6 +30,12 @@
           <a-menu-item key="editPgmConfig">场景编辑</a-menu-item>
           <a-menu-item key="editSolution">方案管理</a-menu-item>
         </a-sub-menu>
+
+        <a-sub-menu key="1">
+          <template #icon><icon-robot /></template>
+          <template #title>ROS控制</template>
+          <a-menu-item key="rosMap">地图与导航</a-menu-item>
+        </a-sub-menu>
       </a-menu>
 
       <!-- 退出登录 -->

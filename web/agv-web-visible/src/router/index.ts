@@ -4,6 +4,8 @@ import EditPgmConfig from "@/views/EditPgmConfig.vue";
 import EditPgmMap from "@/views/EditPgmMap.vue";
 import EditSolution from "@/views/EditSolution.vue";
 
+import RosMapView from "@/views/RosMapView.vue";
+
 import Login from "@/views/Login.vue";
 
 const routes: Array<RouteRecordRaw> = [
@@ -29,6 +31,13 @@ const routes: Array<RouteRecordRaw> = [
     path: "/editSolution",
     name: "editSolution",
     component: EditSolution,
+  },
+
+  {
+    path: "/rosmap",
+    name: "rosMap",
+    component: RosMapView,
+    meta: { requiresAuth: true },
   },
 ];
 
