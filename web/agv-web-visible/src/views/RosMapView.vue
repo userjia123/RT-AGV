@@ -26,6 +26,7 @@
           <a-radio value="view">查看</a-radio>
           <a-radio value="goal">设置目标点</a-radio>
           <a-radio value="pose">设置初始位置</a-radio>
+          <a-radio value="patrol">添加巡检点</a-radio>
         </a-radio-group>
         <a-divider direction="vertical" />
         <span>显示模式：</span>
@@ -221,6 +222,147 @@
             <span>r/s</span>
           </div>
         </div>
+
+        <!-- 巡检任务 -->
+        <div class="panel-card">
+          <div class="panel-title">🔍 巡检任务</div>
+
+          <!-- 添加任务点 -->
+          <div class="panel-row" style="margin-bottom: 6px">
+            <span style="font-size: 12px; color: #999">
+              {{
+                navMode === "patrol"
+                  ? "点击地图添加任务点"
+                  : "切换到巡检模式添加点"
+              }}
+            </span>
+          </div>
+          <a-button
+            :type="navMode === 'patrol' ? 'primary' : 'outline'"
+            long
+            size="small"
+            @click="navMode = navMode === 'patrol' ? 'view' : 'patrol'"
+            style="margin-bottom: 8px"
+          >
+            {{
+              navMode === "patrol"
+                ? "✅ 点击地图中添加..."
+                : "📍 进入添加任务点模式"
+            }}
+          </a-button>
+
+          <!-- 任务点列表 -->
+          <div class="patrol-list" v-if="patrolPoints.length > 0">
+            <div
+              v-for="(pt, idx) in patrolPoints"
+              :key="idx"
+              class="patrol-item"
+              :class="{
+                active: patrolState.currentIdx === idx && patrolState.running,
+              }"
+            >
+              <span class="patrol-index">{{ idx + 1 }}</span>
+              <span class="patrol-coord">
+                ({{ pt.x.toFixed(2) }}, {{ pt.y.toFixed(2) }}) 朝向{{
+                  pt.yawDeg
+                }}°
+              </span>
+              <a-button
+                size="mini"
+                status="danger"
+                @click="removePatrolPoint(idx)"
+                :disabled="patrolState.running"
+                >✕</a-button
+              >
+            </div>
+          </div>
+          <div
+            v-else
+            style="
+              color: #bbb;
+              font-size: 12px;
+              text-align: center;
+              padding: 8px 0;
+            "
+          >
+            暂无任务点
+          </div>
+
+          <a-divider style="margin: 8px 0" />
+
+          <!-- 巡检参数 -->
+          <div class="panel-row" style="margin-bottom: 6px">
+            <span>巡检次数</span>
+            <a-input-number
+              v-model="patrolConfig.totalRounds"
+              :min="1"
+              :max="99"
+              style="width: 80px"
+              :disabled="patrolState.running"
+            />
+            <span>次</span>
+          </div>
+          <div class="panel-row" style="margin-bottom: 6px">
+            <span>间隔时间</span>
+            <a-input-number
+              v-model="patrolConfig.intervalSec"
+              :min="0"
+              :max="3600"
+              style="width: 80px"
+              :disabled="patrolState.running"
+            />
+            <span>秒</span>
+          </div>
+
+          <!-- 巡检状态 -->
+          <div
+            class="patrol-status"
+            v-if="patrolState.running || patrolState.waiting"
+          >
+            <a-tag v-if="patrolState.running" color="blue">
+              第 {{ patrolState.currentRound }}/{{
+                patrolConfig.totalRounds
+              }}
+              轮， 前往第 {{ patrolState.currentIdx + 1 }}/{{
+                patrolPoints.length
+              }}
+              点
+            </a-tag>
+            <a-tag v-if="patrolState.waiting" color="orange">
+              等待下一轮：{{ patrolState.countdownSec }}s
+            </a-tag>
+          </div>
+          <div
+            v-if="patrolState.done"
+            style="color: green; font-size: 12px; text-align: center"
+          >
+            ✅ 巡检任务完成！
+          </div>
+
+          <!-- 控制按钮 -->
+          <div style="display: flex; gap: 6px; margin-top: 8px">
+            <a-button
+              type="primary"
+              style="flex: 1"
+              :disabled="
+                patrolPoints.length === 0 ||
+                patrolState.running ||
+                patrolState.waiting
+              "
+              @click="startPatrol"
+            >
+              开始巡检
+            </a-button>
+            <a-button
+              status="danger"
+              style="flex: 1"
+              :disabled="!patrolState.running && !patrolState.waiting"
+              @click="stopPatrol"
+            >
+              停止
+            </a-button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -337,6 +479,21 @@ export default defineComponent({
       saving.value = false;
     };
 
+    // ── 巡检 ──────────────────────────────────
+    const patrolPoints = ref<{ x: number; y: number; yawDeg: number }[]>([]);
+    const patrolConfig = ref({ totalRounds: 1, intervalSec: 10 });
+    const patrolState = ref({
+      running: false,
+      waiting: false,
+      done: false,
+      currentRound: 1,
+      currentIdx: 0,
+      countdownSec: 0,
+    });
+    let patrolResultSub: ROSLIB.Topic | null = null;
+    let patrolCountdownTimer: ReturnType<typeof setInterval> | null = null;
+    let patrolWaitTimer: ReturnType<typeof setTimeout> | null = null;
+
     // ═══════════════════════════════════════════
     // 连接
     // ═══════════════════════════════════════════
@@ -440,6 +597,19 @@ export default defineComponent({
         name: "/cmd_vel",
         messageType: "geometry_msgs/Twist",
       });
+
+      // 订阅 move_base 导航结果
+      patrolResultSub = new ROSLIB.Topic({
+        ros,
+        name: "/move_base/result",
+        messageType: "move_base_msgs/MoveBaseActionResult",
+      });
+      patrolResultSub.subscribe((msg: any) => {
+        // status: 3 = SUCCEEDED
+        if (msg.status?.status === 3 && patrolState.value.running) {
+          onPatrolPointReached();
+        }
+      });
     };
 
     // ═══════════════════════════════════════════
@@ -534,6 +704,9 @@ export default defineComponent({
       // 绘制目标点
       drawGoalMarker(ctx);
 
+      // 绘制巡检点
+      drawPatrolPoints(ctx);
+
       ctx.restore();
     };
 
@@ -592,6 +765,43 @@ export default defineComponent({
       ctx.lineTo(0, r * 2);
       ctx.stroke();
       ctx.restore();
+    };
+
+    // 绘制巡检点函数
+    const drawPatrolPoints = (ctx: CanvasRenderingContext2D) => {
+      if (!offscreen || patrolPoints.value.length === 0) return;
+      const { resolution, originX, originY } = mapMeta.value;
+
+      patrolPoints.value.forEach((pt, idx) => {
+        const px = (pt.x - originX) / resolution;
+        const py = offscreen!.height - (pt.y - originY) / resolution;
+        const isActive =
+          patrolState.value.running && patrolState.value.currentIdx === idx;
+        const r = 7 / zoom.value;
+
+        ctx.save();
+        ctx.translate(px, py);
+
+        // 圆圈：当前目标点高亮
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = isActive
+          ? "rgba(255,200,0,0.9)"
+          : "rgba(0,200,100,0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2 / zoom.value;
+        ctx.stroke();
+
+        // 编号
+        ctx.fillStyle = "#000";
+        ctx.font = `${12 / zoom.value}px Arial`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(idx + 1), 0, 0);
+
+        ctx.restore();
+      });
     };
 
     // ═══════════════════════════════════════════
@@ -692,6 +902,14 @@ export default defineComponent({
         robot.value.y = w.y.toFixed(2);
         sendInitialPose(w.x, w.y);
         redraw();
+      } else if (navMode.value === "patrol") {
+        // 添加巡检任务点
+        patrolPoints.value.push({
+          x: parseFloat(w.x.toFixed(2)),
+          y: parseFloat(w.y.toFixed(2)),
+          yawDeg: 0,
+        });
+        redraw();
       }
     };
 
@@ -745,6 +963,110 @@ export default defineComponent({
       });
     };
 
+    // 发送巡检目标点
+    const sendPatrolGoal = (pt: { x: number; y: number; yawDeg: number }) => {
+      if (!ros) return;
+      const yaw = (pt.yawDeg * Math.PI) / 180;
+      const topic = new ROSLIB.Topic({
+        ros,
+        name: "/move_base_simple/goal",
+        messageType: "geometry_msgs/PoseStamped",
+      });
+      topic.publish({
+        header: { frame_id: "map", stamp: { secs: 0, nsecs: 0 } },
+        pose: {
+          position: { x: pt.x, y: pt.y, z: 0 },
+          orientation: {
+            x: 0,
+            y: 0,
+            z: Math.sin(yaw / 2),
+            w: Math.cos(yaw / 2),
+          },
+        },
+      });
+    };
+
+    // 开始巡检
+    const startPatrol = () => {
+      if (patrolPoints.value.length === 0) return;
+      patrolState.value = {
+        running: true,
+        waiting: false,
+        done: false,
+        currentRound: 1,
+        currentIdx: 0,
+        countdownSec: 0,
+      };
+      sendPatrolGoal(patrolPoints.value[0]);
+      redraw();
+    };
+
+    // 到达一个任务点后的处理
+    const onPatrolPointReached = () => {
+      const state = patrolState.value;
+      const nextIdx = state.currentIdx + 1;
+
+      if (nextIdx < patrolPoints.value.length) {
+        // 本轮还有下一个点
+        state.currentIdx = nextIdx;
+        sendPatrolGoal(patrolPoints.value[nextIdx]);
+        redraw();
+      } else {
+        // 本轮结束
+        if (state.currentRound >= patrolConfig.value.totalRounds) {
+          // 全部轮次完成
+          state.running = false;
+          state.done = true;
+          redraw();
+        } else {
+          // 还有下一轮，等待间隔
+          state.running = false;
+          state.waiting = true;
+          state.countdownSec = patrolConfig.value.intervalSec;
+
+          patrolCountdownTimer = setInterval(() => {
+            patrolState.value.countdownSec -= 1;
+            if (patrolState.value.countdownSec <= 0) {
+              clearInterval(patrolCountdownTimer!);
+              patrolCountdownTimer = null;
+            }
+          }, 1000);
+
+          patrolWaitTimer = setTimeout(() => {
+            state.waiting = false;
+            state.running = true;
+            state.currentRound += 1;
+            state.currentIdx = 0;
+            sendPatrolGoal(patrolPoints.value[0]);
+            redraw();
+          }, patrolConfig.value.intervalSec * 1000);
+        }
+      }
+    };
+
+    // 停止巡检
+    const stopPatrol = () => {
+      if (patrolCountdownTimer) {
+        clearInterval(patrolCountdownTimer);
+        patrolCountdownTimer = null;
+      }
+      if (patrolWaitTimer) {
+        clearTimeout(patrolWaitTimer);
+        patrolWaitTimer = null;
+      }
+      patrolState.value.running = false;
+      patrolState.value.waiting = false;
+      // 发送当前位置停止移动
+      sendCmdVel(0, 0);
+      redraw();
+    };
+
+    // 删除任务点
+    const removePatrolPoint = (idx: number) => {
+      patrolPoints.value.splice(idx, 1);
+      redraw();
+    };
+
     const sendInitialPose = (x: number, y: number) => {
       if (!ros) return;
       const topic = new ROSLIB.Topic({
@@ -795,8 +1117,10 @@ export default defineComponent({
 
     onUnmounted(() => {
       stopCmd();
+      stopPatrol(); // ← 加这行
       mapSub?.unsubscribe();
       amclSub?.unsubscribe();
+      patrolResultSub?.unsubscribe(); // ← 加这行
       ros?.close();
     });
 
@@ -836,6 +1160,13 @@ export default defineComponent({
       saving,
       previewFilename,
       confirmSave,
+
+      patrolPoints,
+      patrolConfig,
+      patrolState,
+      startPatrol,
+      stopPatrol,
+      removePatrolPoint,
     };
   },
 });
@@ -955,5 +1286,52 @@ export default defineComponent({
     color: white;
     border-color: #ff4d4f;
   }
+}
+
+//巡检相关样式
+.patrol-list {
+  max-height: 160px;
+  overflow-y: auto;
+  margin-bottom: 4px;
+}
+
+.patrol-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  margin-bottom: 3px;
+  background: #f5f5f5;
+  font-size: 12px;
+
+  &.active {
+    background: #fff7e6;
+    border: 1px solid #ffa940;
+  }
+
+  .patrol-index {
+    width: 18px;
+    height: 18px;
+    background: #00c864;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .patrol-coord {
+    flex: 1;
+    color: #555;
+    font-size: 11px;
+  }
+}
+
+.patrol-status {
+  margin: 6px 0;
+  text-align: center;
 }
 </style>
