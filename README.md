@@ -92,11 +92,15 @@ Ubuntu执行:
 4. `sudo apt install ros-noetic-map-server`
 
 RTAB-Map 安装（ROS Noetic）:
-`sudo apt update`
-`sudo apt install ros-noetic-rtabmap-ros`
+
+- `sudo apt update`
+- `sudo apt install ros-noetic-rtabmap-ros`
+
 
 # 验证安装
-`rospack find rtabmap_ros`
+
+- `rospack find rtabmap_ros`
+- 
 
 
 
