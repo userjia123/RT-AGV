@@ -91,6 +91,15 @@ Ubuntu执行:
 3. `sudo apt install ros-noetic-tf2-web-republisher`
 4. `sudo apt install ros-noetic-map-server`
 
+RTAB-Map 安装（ROS Noetic）:
+`sudo apt update`
+`sudo apt install ros-noetic-rtabmap-ros`
+
+# 验证安装
+`rospack find rtabmap_ros`
+
+
+
 vue环境:
 
 1. `yarn add roslib`
@@ -102,6 +111,9 @@ vue环境:
 # 后端
 
 `yarn map-server`
+
+
+
 
 格式错误:
 1. - npx eslint --fix src/views/RosMapView.vue
