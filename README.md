@@ -29,7 +29,7 @@
 | 建图导航 | 激光雷达 + Cartographer + Navigation |
 | 前端显示 | Vue.js + WebSocket |
 
-## 软件架构
+### 软件架构
 
 系统主要由 **嵌入式下位机**、**ROS 上位机** 和 **Web 前端** 三部分组成：
 
