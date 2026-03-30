@@ -1,163 +1,164 @@
-# 基于RT-threa的智能搬运系统
-
-#### 介绍
-项目简介:
-本项目通过物流小车实现对枸杞的运输,系统通过二维码识别技术，实现物料配送。搭载RT-Thread实时操作系统进行任务调度。并且通过云端部署ROS降低小车成本,实现有效控制配送车可自主动态避
-障，并将枸杞配送在前端显示。
-项目所运用的技术栈:
-1. 机器人运动算法控制：小车使用STM32VET作为主控通过rtthread开发，通过多线程，完成电机驱动与PID算法的线程间通信，实现小车速度闭环
-2. ROS系统：通过移植rosserial库与PC端ros实现通信
-3. 机器人建图与导航：使用激光雷达通过Cartographer完成slam建图和通过navigation实现导航功能
-4. 视觉识别:通过K230实现货物识别并发送给主控
-5. web前端：通过HTML，css，js实现web前端搭建，将单片机通过WiFi模块上传的物料信息进行展示
-项目主要实现功能:
-1. 通过星闪传输激光雷达数据并通过PC进行路径规划和导航
-2. PC运行ros系统订阅处理小车的数据（激光雷达，编码器，imu），并进行slam建图和导航，然后接收运输任务，将速度话题再发给小车执行。
-3. 小车接收指令到达取货点,通过K230扫码,将货物送至相应仓库.
-4. web前端可以实时查看小车运输情况和仓库储存。
-#### 软件架构
-软件架构说明
-软件平台:RT-ThreadStudio
-RT-Thread版本:rtthread4.1.1
-![RT-Thread](img222image.png)
-ros平台:Ubuntu20.04
-引脚:
-PWM输出:
-TIM1:
-CH_1:PWM1.PE9
-CH_2:PWM2.PE11
-CH_3:PWM3.PE13
-CH_4:PWM4.PE14
-
-编码器1:
-TIM3:PA6 PB5
-编码器2:
-TIM3:PD12 PD13
-编码器3:
-TIM3:PA0 PA1
-编码器4:
-TIM3:PC6 PC7
-UART2:TXPA2 RXPA3
-UART3:TXPD8 RXPD9
-UART4:TXPC10 RXPC11
-UART5:TXPC12 RXPD2
-I2C1:SCLPB6 SDAPB7
-I2C2:SCLPB10 SDAPB11
-I2C3:SCLPA8 SDAPC9
-
-电机方向:
-1IN1:PA4  1IN2:PC4
-2IN1:PB0  2IN2:PE7
-3IN1:PE15 3IN2:PB13
-4IN1:PB15 4IN2:PD11
-
-循迹:
-PD13(XJ01)
-PC8(XJ02)
-PC12(XJ03)
-PD2(XJ04)
-PE6(XJ05)
-
-超声波模块:
-PC5(ECHO)
-PB1(TRIQ)
-
-按钮:
-PE5(KEY_S)
-PE3(KEY_M)
-led:
-PC0(LED_S)
-PC2(LED_M)
-PE1(LED_L)
 
 
-#### 安装教程
+# 基于RT-Thread的智能搬运系统
 
-1.  [RT-Thread版本](https://blog.csdn.net/2301_80066900/article/details/144024976?spm=1001.2014.3001.5501)
-2.  [RT-Thread移植rosserial](https://blog.csdn.net/2301_80066900/article/details/148366263?spm=1001.2014.3001.5501)
-3.  [DRL-robot-navigation](https://blog.csdn.net/2301_80066900/article/details/152459606?spm=1001.2014.3001.5501)
+## 项目简介
 
-#### 使用说明
-ros导航中有使用传统算法进行局部路径规划,也有通过强化学习与传统方法进行结合,但是实际效果与强化学习效果挂钩,
-我代码中训练了400多轮,但是效果只在强化学习的环境中,其规划效果强于传统算法.
-![强化学习](73b41c7535828801544b48c93a636f93.jpg)
-![强化学习测试](imgimage.png)
-前端:
-### 安装
-Ubuntu执行:
+本项目是一款基于RT-Thread实时操作系统的智能物流搬运小车，用于枸杞的运输与配送。系统通过二维码识别技术实现物料配送，采用云端ROS架构降低小车端成本，实现自主动态避障和导航功能。
 
-1. `sudo apt update`
-2. `sudo apt install ros-noetic-rosbridge-suite`
-3. `sudo apt install ros-noetic-tf2-web-republisher`
-4. `sudo apt install ros-noetic-map-server`
+## 技术架构
 
-RTAB-Map 安装（ROS Noetic）:
+### 核心技术栈
 
-- `sudo apt update`
-- `sudo apt install ros-noetic-rtabmap-ros`
+| 模块 | 技术方案 |
+|------|----------|
+| 主控 | STM32VET6 |
+| 实时系统 | RT-Thread 4.1.1 |
+| 运动控制 | 四轮电机驱动 + PID闭环算法 |
+| 通信协议 | ROS (rosserial) |
+| 视觉识别 | K230 二维码识别 |
+| 建图导航 | 激光雷达 + Cartographer + Navigation |
+| 前端显示 | Vue.js + WebSocket |
 
+### 系统功能
 
-# 验证安装
+- **自主导航**：通过激光雷达实现SLAM建图和自主导航
+- **动态避障**：实时检测障碍物并自主绕行
+- **物料配送**：通过K230识别二维码获取货物信息
+- **状态监控**：Web前端实时显示小车状态和仓库信息
 
-- `rospack find rtabmap_ros`
-- 
+## 硬件配置
 
+### 引脚配置
 
+**PWM输出 (TIM1)**
+- CH1: PE9, CH2: PE11, CH3: PE13, CH4: PE14
 
-vue环境:
+**编码器接口**
+- 编码器1: TIM3 (PA6, PB5)
+- 编码器2: TIM3 (PD12, PD13)
+- 编码器3: TIM3 (PA0, PA1)
+- 编码器4: TIM3 (PC6, PC7)
 
-1. `yarn add roslib`
-2. `yarn add --dev @types/roslib`
+**串口通信**
+- UART2: PA2 (TX), PA3 (RX)
+- UART3: PD8 (TX), PD9 (RX)
+- UART4: PC10 (TX), PC11 (RX)
+- UART5: PC12 (TX), PD2 (RX)
 
-# 前端
-`yarn serve`
+**I2C接口**
+- I2C1: SCL-PB6, SDA-PB7
+- I2C2: SCL-PB10, SDA-PB11
+- I2C3: SCL-PA8, SDA-PC9
 
-# 后端
+**电机方向控制**
+- 电机1: IN1-PA4, IN2-PC4
+- 电机2: IN1-PB0, IN2-PE7
+- 电机3: IN1-PE15, IN2-PB13
+- 电机4: IN1-PB15, IN2-PD11
 
-`yarn map-server`
+**传感器接口**
+- 循迹传感器: PD13, PC8, PC12, PD2, PE6
+- 超声波: ECHO-PC5, TRIG-PB1
+- 按钮: KEY_S-PE5, KEY_M-PE3
+- LED: LED_S-PC0, LED_M-PC2, LED_L-PE1
 
+## 软件架构
 
+```
+Chassis_drive/my_car/
+├── applications/          # 应用层代码
+│   ├── main.c            # 主程序入口
+│   ├── my_uart.c        # 串口通信
+│   └── mymain.cpp        # ROS通信节点
+├── Hardware/             # 硬件抽象层
+│   ├── Delay.c/h        # 延时函数
+│   ├── OLED.c/h         # OLED显示
+│   └── OLED_Data.c/h    # 显示字模数据
+└── cubemx/              # STM32外设驱动
+    └── Drivers/         # CMSIS和HAL库
+```
 
+## 安装指南
 
-格式错误:
-1. - npx eslint --fix src/views/RosMapView.vue
+### 1. RT-Thread开发环境
 
-### 登录界面默认账户:username === "admin" && password === "admin123"
+参考：[RT-Thread移植教程](https://blog.csdn.net/2301_80066900/article/details/144024976)
 
-![前端](imgqianimage.png)
+### 2. ROS通信配置
 
-前端ros控制中心
-![web_ros](rosweb1image.png)
+```bash
+# 安装ROS依赖
+sudo apt update
+sudo apt install ros-noetic-rosbridge-suite
+sudo apt install ros-noetic-tf2-web-republisher
+sudo apt install ros-noetic-map-server
 
-1. 连接小车:输入ros端ip地址点击连接.连接之间确保ros端运行`roslaunch rosbridge_server rosbridge_websocket.launch`
-2. 操作模式:查看 设置目标点 设置初始位置
-3. 显示模式:可以切换自由缩放模式和自动铺满模式
-4. 保存地图:保存地图之前确保打开后端服务
+# 安装RTAB-Map
+sudo apt install ros-noetic-rtabmap-ros
+```
 
-### 效果展示
-![效果展示](webxiaoguo3887c4d77a194e5ca7189aac8b210395.png)
-### 巡检功能
-![巡检](%E5%B7%A1%E6%A3%80c908804bf1a1d674e63219789bba8be3.png)
+### 3. 前端环境
 
+```bash
+# 安装Vue依赖
+yarn add roslib
+yarn add --dev @types/roslib
+```
 
-### 版本支持:
+## 使用说明
 
-1.  ros-noetic
-2.  rtthread4.1.1
-3.  git clone https://gitee.com/su-jinx/User.git
+### 启动ROS服务
 
-#### 参与贡献
-web端参考
-1.  [web前端](https://gitee.com/medicalprogrammer/agv-web-visible/tree/master/)
+```bash
+# 启动rosbridge
+roslaunch rosbridge_server rosbridge_websocket.launch
 
+# 启动地图服务器
+yarn map-server
+```
 
+### 启动前端
 
+```bash
+yarn serve
+```
 
-#### 特技
+### 登录信息
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+- 默认用户名：`admin`
+- 默认密码：`admin123`
+
+### 操作流程
+
+1. 在前端输入ROS服务器IP地址并连接
+2. 设置目标点和初始位置
+3. 选择操作模式（手动/自动）
+4. 实时监控小车状态和地图
+
+## 版本支持
+
+- RT-Thread: 4.1.1
+- ROS: Noetic
+- STM32: STM32F4系列
+
+## 项目展示
+
+系统前端界面提供：
+- 小车实时位置显示
+- 地图浏览（支持自由缩放/自动铺满）
+- 仓库存储状态查看
+- 巡检功能
+
+## 参考资源
+
+- [AGV Web可视化](https://gitee.com/medicalprogrammer/agv-web-visible)
+- [RT-Thread官方文档](https://www.rt-thread.org/)
+
+## 许可证
+
+本项目仅供学习交流使用。
+
+## 致谢
+
+感谢所有为本项目提供参考的开源项目和技术博客。
