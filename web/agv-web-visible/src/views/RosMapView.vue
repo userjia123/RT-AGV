@@ -116,7 +116,7 @@
         </div>
 
         <!-- 导航目标 -->
-        <div class="panel-card">
+        <div class="panel-card" v-show="navMode === 'goal'">
           <div class="panel-title">导航目标点</div>
           <div class="panel-row">
             <span>X</span>
@@ -156,7 +156,7 @@
         </div>
 
         <!-- 手动控制 -->
-        <div class="panel-card">
+        <div class="panel-card" v-show="navMode === 'view'">
           <div class="panel-title">手动控制</div>
           <div class="dpad">
             <div class="dpad-row">
@@ -224,7 +224,7 @@
         </div>
 
         <!-- 巡检任务 -->
-        <div class="panel-card">
+        <div class="panel-card" v-show="navMode === 'patrol'">
           <div class="panel-title">🔍 巡检任务</div>
 
           <!-- 添加任务点 -->
@@ -246,8 +246,8 @@
           >
             {{
               navMode === "patrol"
-                ? "✅ 点击地图中添加..."
-                : "📍 进入添加任务点模式"
+                ? " 点击地图中添加..."
+                : " 进入添加任务点模式"
             }}
           </a-button>
 
@@ -345,9 +345,11 @@
               type="primary"
               style="flex: 1"
               :disabled="
-                patrolPoints.length === 0 ||
-                patrolState.running ||
-                patrolState.waiting
+                !connected || // 未连接时禁用
+                !mapReceived || // 地图未加载时禁用
+                patrolPoints.length === 0 || //没有添加任何巡检点时禁用
+                patrolState.running || //正在巡检时禁用
+                patrolState.waiting //正在等待间隔时禁用
               "
               @click="startPatrol"
             >
