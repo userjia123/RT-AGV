@@ -202,6 +202,8 @@ yarn serve
 
 ![输入图片说明](img/XJ_1.png)
 
+![输入图片说明](img/xj22image.png)
+
 ## 参考资源
 
 - [AGV Web可视化](https://gitee.com/medicalprogrammer/agv-web-visible)
