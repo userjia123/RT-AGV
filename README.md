@@ -124,6 +124,8 @@ yarn add --dev @types/roslib
 ```
 
 ## 使用说明
+ **服务端**：使用 Rosbridge 连接 ROS，提供地图展示和远程控制界面。
+   👉 [📖 Web 端详细说明](web/README.md)
 
 ### 启动ROS服务
 
