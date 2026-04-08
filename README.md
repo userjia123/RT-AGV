@@ -194,15 +194,24 @@ yarn serve
 - 仓库存储状态查看
 - 巡检功能
 
-建图与导航效果:
+> 建图与导航效果:
 
 ![输入图片说明](img/ROS_XJ.png)
 
-巡检功能效果:
+> 巡检功能效果:
 
 ![输入图片说明](img/XJ_1.png)
 
 ![输入图片说明](img/xj22image.png)
+
+> 巡检快照和多任务管理功能:
+![输入图片说明](img/%E5%B7%A1%E6%A3%80%E5%BF%AB%E7%85%A7ccca3ed1c5493dbe372eab7554e40212.png)
+
+> 后端巡检日志功能:
+
+![输入图片说明](img/log104b0cec72e50bac402f720bbcc7de71c.png)
+
+![输入图片说明](img/logimage.png)
 
 ## 参考资源
 
