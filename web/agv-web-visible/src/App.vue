@@ -35,6 +35,7 @@
           <template #icon><icon-robot /></template>
           <template #title>ROS控制</template>
           <a-menu-item key="rosMap">地图与导航</a-menu-item>
+          <a-menu-item key="patrolLogs">运行日志</a-menu-item>
         </a-sub-menu>
       </a-menu>
 
@@ -49,7 +50,9 @@
     </div>
 
     <main class="app-body">
-      <router-view />
+      <keep-alive include="RosMapView">
+        <router-view />
+      </keep-alive>
     </main>
   </div>
 </template>
@@ -61,6 +64,7 @@ import {
   IconMenuFold,
   IconMenuUnfold,
   IconApps,
+  IconRobot,
 } from "@arco-design/web-vue/es/icon";
 
 const router = useRouter();

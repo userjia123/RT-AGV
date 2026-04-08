@@ -5,6 +5,7 @@ import EditPgmMap from "@/views/EditPgmMap.vue";
 import EditSolution from "@/views/EditSolution.vue";
 
 import RosMapView from "@/views/RosMapView.vue";
+import PatrolLogView from "@/views/PatrolLogView.vue";
 
 import Login from "@/views/Login.vue";
 
@@ -37,6 +38,12 @@ const routes: Array<RouteRecordRaw> = [
     path: "/rosmap",
     name: "rosMap",
     component: RosMapView,
+    meta: { requiresAuth: true },
+  },
+  {
+    path: "/patrol-logs",
+    name: "patrolLogs",
+    component: PatrolLogView,
     meta: { requiresAuth: true },
   },
 ];

@@ -66,6 +66,146 @@
             </a-typography-text>
           </a-space>
         </a-modal>
+
+        <!-- 任务保存对话框 -->
+        <a-modal
+          v-model:visible="showTaskDialog"
+          title="保存巡检任务"
+          @ok="savePatrolTask"
+          @cancel="showTaskDialog = false"
+          ok-text="保存"
+          cancel-text="取消"
+        >
+          <a-space direction="vertical" style="width: 100%">
+            <div>
+              <span>任务名称：</span>
+              <a-input
+                v-model="taskName"
+                placeholder="请输入任务名称"
+                allow-clear
+                style="width: 100%; margin-top: 4px"
+              />
+            </div>
+
+            <div>
+              <span>任务描述（可选）：</span>
+              <a-textarea
+                v-model="taskDescription"
+                placeholder="请输入任务描述"
+                allow-clear
+                :auto-size="{ minRows: 2, maxRows: 4 }"
+                style="width: 100%; margin-top: 4px"
+              />
+            </div>
+
+            <div v-if="activeTaskId">
+              <a-typography-text type="secondary">
+                将更新现有任务
+              </a-typography-text>
+            </div>
+
+            <div>
+              <a-typography-text type="secondary">
+                包含 {{ patrolPoints.length }} 个巡检点，{{
+                  patrolConfig.totalRounds
+                }}
+                个轮次
+              </a-typography-text>
+            </div>
+          </a-space>
+        </a-modal>
+
+        <!-- 任务列表对话框 -->
+        <a-modal
+          v-model:visible="showTaskListDialog"
+          title="巡检任务列表"
+          width="800px"
+          :footer="false"
+        >
+          <a-table
+            :data="patrolTasks"
+            :pagination="{ pageSize: 10 }"
+            row-key="id"
+            style="width: 100%"
+          >
+            <template #columns>
+              <a-table-column title="任务名称" data-index="name" :width="200">
+                <template #cell="{ record }">
+                  <strong>{{ record.name }}</strong>
+                  <div style="font-size: 12px; color: #666">
+                    {{ record.description || "无描述" }}
+                  </div>
+                </template>
+              </a-table-column>
+
+              <a-table-column title="巡检点" data-index="points" :width="100">
+                <template #cell="{ record }">
+                  {{ record.points.length }} 个
+                </template>
+              </a-table-column>
+
+              <a-table-column title="配置" data-index="config" :width="120">
+                <template #cell="{ record }">
+                  {{ record.config.totalRounds }}轮/{{
+                    record.config.intervalSec
+                  }}秒
+                </template>
+              </a-table-column>
+
+              <a-table-column
+                title="执行次数"
+                data-index="executionCount"
+                :width="100"
+              >
+                <template #cell="{ record }">
+                  {{ record.executionCount }} 次
+                </template>
+              </a-table-column>
+
+              <a-table-column
+                title="更新时间"
+                data-index="updatedAt"
+                :width="150"
+              >
+                <template #cell="{ record }">
+                  {{ new Date(record.updatedAt).toLocaleString() }}
+                </template>
+              </a-table-column>
+
+              <a-table-column title="操作" :width="180" fixed="right">
+                <template #cell="{ record }">
+                  <a-space>
+                    <a-button
+                      size="small"
+                      type="outline"
+                      @click="loadPatrolTask(record.id)"
+                    >
+                      加载
+                    </a-button>
+
+                    <a-button
+                      size="small"
+                      type="outline"
+                      status="warning"
+                      @click="renameTask(record)"
+                    >
+                      重命名
+                    </a-button>
+
+                    <a-button
+                      size="small"
+                      type="outline"
+                      status="danger"
+                      @click="deleteTask(record.id)"
+                    >
+                      删除
+                    </a-button>
+                  </a-space>
+                </template>
+              </a-table-column>
+            </template>
+          </a-table>
+        </a-modal>
       </a-space>
     </div>
 
@@ -314,6 +454,48 @@
             <span>秒</span>
           </div>
 
+          <!-- 任务管理 -->
+          <div class="panel-row" style="margin-bottom: 8px; margin-top: 8px">
+            <div style="font-size: 12px; color: #666; width: 100%">
+              <div v-if="activeTaskId" style="margin-bottom: 4px">
+                <span>当前任务：</span>
+                <span style="font-weight: bold">{{
+                  taskName || "未命名任务"
+                }}</span>
+              </div>
+              <a-space direction="vertical" style="width: 100%">
+                <a-button
+                  type="outline"
+                  size="small"
+                  long
+                  @click="showTaskDialog = true"
+                  :disabled="patrolPoints.length === 0 || patrolState.running"
+                >
+                  💾 保存任务
+                </a-button>
+
+                <a-button
+                  type="outline"
+                  size="small"
+                  long
+                  @click="showTaskListDialog = true"
+                >
+                  📋 任务列表
+                </a-button>
+
+                <a-button
+                  type="outline"
+                  size="small"
+                  long
+                  @click="clearPatrolPoints"
+                  :disabled="patrolPoints.length === 0 || patrolState.running"
+                >
+                  🗑️ 清空巡检点
+                </a-button>
+              </a-space>
+            </div>
+          </div>
+
           <!-- 巡检状态 -->
           <div
             class="patrol-status"
@@ -364,6 +546,57 @@
               停止
             </a-button>
           </div>
+
+          <!-- 摄像头画面 -->
+          <div
+            class="panel-card"
+            v-if="currentImage"
+            style="margin-top: 12px; padding: 12px"
+          >
+            <div class="panel-title">📸 当前摄像头画面</div>
+            <img
+              :src="currentImage"
+              style="width: 100%; border-radius: 4px; margin-bottom: 8px"
+            />
+            <a-button
+              size="small"
+              @click="
+                saveSnapshot(
+                  currentImage,
+                  patrolState.currentRound,
+                  patrolState.currentIdx
+                )
+              "
+              :disabled="!patrolState.running"
+              style="margin-right: 8px"
+            >
+              保存当前快照
+            </a-button>
+            <a-button size="small" @click="currentImage = null">
+              隐藏画面
+            </a-button>
+          </div>
+
+          <!-- 巡检日志管理 -->
+          <div class="panel-card" style="margin-top: 12px; padding: 12px">
+            <div class="panel-title">📋 巡检日志</div>
+            <div style="font-size: 12px; color: #666; margin-bottom: 8px">
+              已记录 {{ patrolLogs.length }} 条日志
+            </div>
+            <div style="display: flex; gap: 6px">
+              <a-button size="small" @click="exportPatrolLogs" style="flex: 1">
+                导出日志
+              </a-button>
+              <a-button
+                size="small"
+                status="danger"
+                @click="clearPatrolLogs"
+                style="flex: 1"
+              >
+                清空日志
+              </a-button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -371,17 +604,71 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, computed, onUnmounted, nextTick } from "vue";
+import {
+  defineComponent,
+  ref,
+  computed,
+  onUnmounted,
+  nextTick,
+  watch,
+  onActivated,
+  onDeactivated,
+  onMounted,
+} from "vue";
 import * as ROSLIB from "roslib";
+import patrolLogsApi from "@/api/patrolLogs.js";
+import { patrolTaskManager } from "@/utils/patrolTaskManager";
+import { generateTaskId } from "@/utils/idGenerator";
+import type { PatrolTask } from "@/types/patrol";
 
 export default defineComponent({
   name: "RosMapView",
   setup() {
     // ── 连接 ──────────────────────────────────
-    const rosUrl = ref("ws://172.25.49.32:9090");
-    const connected = ref(false);
+    const rosUrl = ref(
+      localStorage.getItem("rosConnectionUrl") || "ws://172.25.49.32:9090"
+    );
+    const connected = ref(
+      localStorage.getItem("rosConnectionStatus") === "true"
+    );
     const statusText = ref("未连接");
     const navMode = ref("view");
+
+    // URL格式验证：确保以ws://或wss://开头
+    if (
+      rosUrl.value &&
+      !rosUrl.value.startsWith("ws://") &&
+      !rosUrl.value.startsWith("wss://")
+    ) {
+      console.warn("无效的ROS地址格式，恢复默认值:", rosUrl.value);
+      rosUrl.value = "ws://172.25.49.32:9090";
+    }
+
+    // 监听rosUrl变化并自动保存到localStorage
+    watch(
+      rosUrl,
+      (newUrl) => {
+        try {
+          localStorage.setItem("rosConnectionUrl", newUrl);
+        } catch (error) {
+          console.warn("无法保存ROS连接地址:", error);
+        }
+      },
+      { immediate: true }
+    );
+
+    // 监听connected变化并自动保存到localStorage
+    watch(
+      connected,
+      (newConnected) => {
+        try {
+          localStorage.setItem("rosConnectionStatus", newConnected.toString());
+        } catch (error) {
+          console.warn("无法保存ROS连接状态:", error);
+        }
+      },
+      { immediate: true }
+    );
 
     // ── 地图 ──────────────────────────────────
     const mapCanvas = ref<HTMLCanvasElement>();
@@ -421,7 +708,10 @@ export default defineComponent({
     let ros: ROSLIB.Ros | null = null;
     let mapSub: ROSLIB.Topic | null = null;
     let amclSub: ROSLIB.Topic | null = null;
+    let odomSub: ROSLIB.Topic | null = null;
     let cmdVelTopic: ROSLIB.Topic | null = null;
+    let patrolResultSub: ROSLIB.Topic | null = null;
+    let cameraSub: ROSLIB.Topic | null = null;
 
     const cursorStyle = computed(() => {
       if (isDragging) return "grabbing";
@@ -492,9 +782,40 @@ export default defineComponent({
       currentIdx: 0,
       countdownSec: 0,
     });
-    let patrolResultSub: ROSLIB.Topic | null = null;
+    // 摄像头快照
+    const currentImage = ref<string | null>(null);
+    const patrolLogs = ref<any[]>(
+      JSON.parse(localStorage.getItem("patrolLogs") || "[]")
+    );
     let patrolCountdownTimer: ReturnType<typeof setInterval> | null = null;
     let patrolWaitTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // ── 巡检任务管理 ──────────────────────────────
+    const patrolTasks = ref<PatrolTask[]>([]);
+    const activeTaskId = ref<string | null>(null);
+    const showTaskDialog = ref(false);
+    const showTaskListDialog = ref(false);
+    const taskName = ref("");
+    const taskDescription = ref("");
+    const currentExecutionId = ref<string | null>(null);
+
+    // 初始化任务管理
+    onMounted(() => {
+      patrolTasks.value = patrolTaskManager.getTaskList();
+      activeTaskId.value = patrolTaskManager.getActiveTaskId();
+
+      // 恢复活跃任务名称
+      if (activeTaskId.value) {
+        const task = patrolTaskManager.getTask(activeTaskId.value);
+        if (task) {
+          taskName.value = task.name;
+          taskDescription.value = task.description || "";
+        }
+      }
+
+      // 数据迁移
+      migrateOldPatrolData();
+    });
 
     // ═══════════════════════════════════════════
     // 连接
@@ -521,13 +842,40 @@ export default defineComponent({
       });
     };
 
-    const disconnect = () => {
+    const unsubscribeAllTopics = () => {
       mapSub?.unsubscribe();
       amclSub?.unsubscribe();
+      odomSub?.unsubscribe();
+      patrolResultSub?.unsubscribe();
+      cameraSub?.unsubscribe();
+      // 重置订阅变量
+      mapSub = null;
+      amclSub = null;
+      odomSub = null;
+      patrolResultSub = null;
+      cameraSub = null;
+    };
+
+    const disconnect = () => {
+      unsubscribeAllTopics();
       ros?.close();
       connected.value = false;
       statusText.value = "未连接";
     };
+
+    // 自动重连逻辑已移除，使用keep-alive保持ROS连接状态
+    // 如果需要应用启动时自动重连，可以取消注释以下代码
+    /*
+    nextTick(() => {
+      if (connected.value && rosUrl.value) {
+        console.log("检测到上次连接状态，尝试自动重连...");
+        statusText.value = "已断开";
+        setTimeout(() => {
+          toggleConnect();
+        }, 500);
+      }
+    });
+    */
 
     // ═══════════════════════════════════════════
     // 话题
@@ -575,7 +923,7 @@ export default defineComponent({
       amclSub.subscribe(poseHandler);
 
       // 同时订阅 odom 作为备用
-      const odomSub = new ROSLIB.Topic({
+      odomSub = new ROSLIB.Topic({
         ros,
         name: "/odom",
         messageType: "nav_msgs/Odometry",
@@ -610,6 +958,22 @@ export default defineComponent({
         // status: 3 = SUCCEEDED
         if (msg.status?.status === 3 && patrolState.value.running) {
           onPatrolPointReached();
+        }
+      });
+
+      // 订阅摄像头图像（使用压缩格式以提高传输效率）
+      cameraSub = new ROSLIB.Topic({
+        ros,
+        name: "/camera/image_raw/compressed",
+        messageType: "sensor_msgs/CompressedImage",
+      });
+      cameraSub.subscribe((msg: any) => {
+        try {
+          // 将 base64 格式的压缩图像转换为 data URL
+          const imageUrl = `data:image/jpeg;base64,${msg.data}`;
+          currentImage.value = imageUrl;
+        } catch (error) {
+          console.error("摄像头图像处理失败:", error);
         }
       });
     };
@@ -991,26 +1355,325 @@ export default defineComponent({
     // 开始巡检
     const startPatrol = () => {
       if (patrolPoints.value.length === 0) return;
-      patrolState.value = {
-        running: true,
-        waiting: false,
-        done: false,
-        currentRound: 1,
-        currentIdx: 0,
-        countdownSec: 0,
-      };
-      sendPatrolGoal(patrolPoints.value[0]);
+
+      // 如果巡检已经完成，重置状态从头开始
+      if (patrolState.value.done) {
+        patrolState.value = {
+          running: false,
+          waiting: false,
+          done: false,
+          currentRound: 1,
+          currentIdx: 0,
+          countdownSec: 0,
+        };
+      }
+
+      // 记录任务执行开始（如果还没有执行记录）
+      if (!currentExecutionId.value) {
+        if (activeTaskId.value) {
+          currentExecutionId.value = patrolTaskManager.recordExecutionStart(
+            activeTaskId.value
+          );
+        } else {
+          // 如果没有活跃任务，创建一个临时任务
+          const tempTaskId = generateTaskId();
+          const task: PatrolTask = {
+            id: tempTaskId,
+            name: `临时任务_${new Date().toLocaleTimeString()}`,
+            points: patrolPoints.value.map((pt, idx) => ({
+              x: pt.x,
+              y: pt.y,
+              yawDeg: pt.yawDeg,
+              order: idx + 1,
+            })),
+            config: { ...patrolConfig.value },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            executionCount: 1,
+          };
+          patrolTaskManager.saveTask(task);
+          activeTaskId.value = tempTaskId;
+          patrolTaskManager.setActiveTaskId(tempTaskId);
+          currentExecutionId.value =
+            patrolTaskManager.recordExecutionStart(tempTaskId);
+        }
+      }
+
+      // 检查当前巡检进度，决定从哪个点开始
+      let startIdx = patrolState.value.currentIdx;
+      let startRound = patrolState.value.currentRound;
+
+      // 如果当前索引超出范围（一轮已完成），开始下一轮
+      if (startIdx >= patrolPoints.value.length) {
+        if (startRound >= patrolConfig.value.totalRounds) {
+          // 所有轮次都已完成，标记为完成
+          patrolState.value.done = true;
+          patrolState.value.running = false;
+          (window as any).$message?.warning(
+            "巡检任务已完成，请重置任务重新开始"
+          );
+          return;
+        } else {
+          // 开始下一轮
+          startRound += 1;
+          startIdx = 0;
+          patrolState.value.currentRound = startRound;
+          patrolState.value.currentIdx = startIdx;
+        }
+      }
+
+      // 更新巡检状态
+      patrolState.value.running = true;
+      patrolState.value.waiting = false;
+      patrolState.value.countdownSec = 0;
+
+      // 发送目标到当前点
+      sendPatrolGoal(patrolPoints.value[startIdx]);
       redraw();
+      console.log(`巡检继续：第${startRound}轮，第${startIdx + 1}个点`);
+      // 保存开始巡检的状态
+      saveCurrentTaskState();
+    };
+
+    // 保存快照（优先上传到服务器，失败则本地下载）
+    const saveSnapshot = async (
+      imageData: string,
+      round: number,
+      pointIdx: number,
+      point: any
+    ) => {
+      const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const filename = `patrol_round${round}_point${
+        pointIdx + 1
+      }_${timestamp}.jpg`;
+
+      // 首先尝试保存到服务器
+      try {
+        // 创建包含图片数据的日志条目
+        const logEntryWithImage = {
+          timestamp: new Date().toISOString(),
+          round: round,
+          pointIndex: pointIdx,
+          point: point,
+          imageSaved: true,
+          imageFilename: filename,
+          imageData: imageData, // 包含完整前缀的base64数据
+          robotPosition: {
+            x: robot.value.x,
+            y: robot.value.y,
+            yaw: robot.value.yaw,
+          },
+        };
+
+        // 保存到服务器
+        await patrolLogsApi.savePatrolLog(logEntryWithImage);
+        console.log(`快照已上传到服务器: ${filename}`);
+
+        // 同时保存精简版到localStorage（不含图片数据）
+        const logEntryWithoutImage = {
+          timestamp: logEntryWithImage.timestamp,
+          round: round,
+          pointIndex: pointIdx,
+          point: point,
+          imageSaved: true,
+          imageFilename: filename,
+          robotPosition: logEntryWithImage.robotPosition,
+        };
+        const logs = JSON.parse(localStorage.getItem("patrolLogs") || "[]");
+        logs.push(logEntryWithoutImage);
+        localStorage.setItem("patrolLogs", JSON.stringify(logs));
+        patrolLogs.value = logs;
+
+        // 返回文件名，不触发本地下载
+        return filename;
+      } catch (error) {
+        console.warn("服务器保存失败，降级到本地下载:", error);
+
+        // 触发本地下载
+        const link = document.createElement("a");
+        link.href = imageData;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // 保存日志条目到localStorage
+        const logEntry = {
+          timestamp: new Date().toISOString(),
+          round: round,
+          pointIndex: pointIdx,
+          point: point,
+          imageSaved: true,
+          imageFilename: filename,
+          robotPosition: {
+            x: robot.value.x,
+            y: robot.value.y,
+            yaw: robot.value.yaw,
+          },
+        };
+        const logs = JSON.parse(localStorage.getItem("patrolLogs") || "[]");
+        logs.push(logEntry);
+        localStorage.setItem("patrolLogs", JSON.stringify(logs));
+        patrolLogs.value = logs;
+
+        console.log(`快照已保存到本地: ${filename}`);
+        return filename;
+      }
+    };
+
+    // 保存巡检日志（优先保存到服务器，失败则使用localStorage）
+    const savePatrolLog = async (logEntry: any) => {
+      // 增强日志条目，添加任务相关信息
+      const enhancedLog = {
+        ...logEntry,
+        taskId: activeTaskId.value || null,
+        executionId: currentExecutionId.value || null,
+        taskName: taskName.value || null,
+      };
+
+      try {
+        // 首先尝试保存到服务器
+        await patrolLogsApi.savePatrolLog(enhancedLog);
+        console.log("巡检日志已保存到服务器:", enhancedLog);
+
+        // 同时也在localStorage中保存一份副本（用于离线查看）
+        const logs = JSON.parse(localStorage.getItem("patrolLogs") || "[]");
+        logs.push(enhancedLog);
+        localStorage.setItem("patrolLogs", JSON.stringify(logs));
+        patrolLogs.value = logs;
+      } catch (error) {
+        console.warn("服务器保存失败，降级到localStorage:", error);
+
+        // 降级方案：保存到localStorage
+        const logs = JSON.parse(localStorage.getItem("patrolLogs") || "[]");
+        logs.push(enhancedLog);
+        localStorage.setItem("patrolLogs", JSON.stringify(logs));
+        patrolLogs.value = logs;
+
+        console.log("巡检日志已保存到localStorage:", enhancedLog);
+      }
+    };
+
+    // 导出巡检日志
+    const exportPatrolLogs = async () => {
+      try {
+        // 首先尝试从服务器获取日志
+        const serverLogs = await patrolLogsApi.getPatrolLogs();
+        if (
+          serverLogs.success &&
+          serverLogs.logs &&
+          serverLogs.logs.length > 0
+        ) {
+          // 获取所有日志的完整数据
+          const fullLogs = [];
+          for (const logSummary of serverLogs.logs) {
+            try {
+              const logDetail = await patrolLogsApi.getPatrolLog(
+                logSummary.filename
+              );
+              if (logDetail.success) {
+                fullLogs.push(logDetail.log);
+              }
+            } catch (e) {
+              console.warn(`获取日志详情失败 ${logSummary.filename}:`, e);
+            }
+          }
+
+          if (fullLogs.length > 0) {
+            // 使用patrolLogsApi的导出功能
+            patrolLogsApi.exportLogsToFile(fullLogs);
+            (window as any).$message?.success(
+              `已从服务器导出 ${fullLogs.length} 条日志`
+            );
+            return;
+          }
+        }
+
+        // 降级方案：从localStorage导出
+        const localLogs = JSON.parse(
+          localStorage.getItem("patrolLogs") || "[]"
+        );
+        if (localLogs.length === 0) {
+          (window as any).$message?.warning("暂无巡检日志");
+          return;
+        }
+
+        patrolLogsApi.exportLogsToFile(localLogs);
+        (window as any).$message?.success(
+          `已从本地导出 ${localLogs.length} 条日志`
+        );
+      } catch (error) {
+        console.error("导出日志失败:", error);
+        // 最终降级：从localStorage导出
+        const localLogs = JSON.parse(
+          localStorage.getItem("patrolLogs") || "[]"
+        );
+        if (localLogs.length === 0) {
+          (window as any).$message?.warning("暂无巡检日志");
+          return;
+        }
+
+        patrolLogsApi.exportLogsToFile(localLogs);
+        (window as any).$message?.success(
+          `已从本地导出 ${localLogs.length} 条日志`
+        );
+      }
+    };
+
+    // 清空巡检日志
+    const clearPatrolLogs = () => {
+      // 确认对话框
+      if (
+        !confirm(
+          "确定要清空本地巡检日志吗？\n\n注意：服务器上的日志文件不会被删除，需要手动清理public/log目录。"
+        )
+      ) {
+        return;
+      }
+
+      localStorage.removeItem("patrolLogs");
+      patrolLogs.value = [];
+      (window as any).$message?.success("本地巡检日志已清空");
     };
 
     // 到达一个任务点后的处理
     const onPatrolPointReached = () => {
       const state = patrolState.value;
+      const currentPoint = patrolPoints.value[state.currentIdx];
       const nextIdx = state.currentIdx + 1;
+
+      // 🔥 保存当前点的快照和日志
+      if (currentImage.value && currentPoint) {
+        // 保存快照（包含完整日志数据）
+        saveSnapshot(
+          currentImage.value,
+          state.currentRound,
+          state.currentIdx,
+          currentPoint
+        );
+        // 注意：saveSnapshot函数会同时保存日志到服务器和localStorage
+      } else if (currentPoint) {
+        // 即使没有图像也保存日志
+        const logEntry = {
+          timestamp: new Date().toISOString(),
+          round: state.currentRound,
+          pointIndex: state.currentIdx,
+          point: currentPoint,
+          imageSaved: false,
+          robotPosition: {
+            x: robot.value.x,
+            y: robot.value.y,
+            yaw: robot.value.yaw,
+          },
+        };
+        savePatrolLog(logEntry);
+      }
 
       if (nextIdx < patrolPoints.value.length) {
         // 本轮还有下一个点
         state.currentIdx = nextIdx;
+        // 保存状态更新
+        saveCurrentTaskState();
         sendPatrolGoal(patrolPoints.value[nextIdx]);
         redraw();
       } else {
@@ -1019,12 +1682,27 @@ export default defineComponent({
           // 全部轮次完成
           state.running = false;
           state.done = true;
+          (window as any).$message?.success("巡检任务完成！");
+
+          // 更新执行状态为已完成
+          if (currentExecutionId.value) {
+            patrolTaskManager.updateExecutionStatus(
+              currentExecutionId.value,
+              "completed"
+            );
+            currentExecutionId.value = null;
+          }
+
+          // 保存最终状态
+          saveCurrentTaskState();
           redraw();
         } else {
           // 还有下一轮，等待间隔
           state.running = false;
           state.waiting = true;
           state.countdownSec = patrolConfig.value.intervalSec;
+          // 保存等待状态
+          saveCurrentTaskState();
 
           patrolCountdownTimer = setInterval(() => {
             patrolState.value.countdownSec -= 1;
@@ -1041,6 +1719,8 @@ export default defineComponent({
             state.currentIdx = 0;
             sendPatrolGoal(patrolPoints.value[0]);
             redraw();
+            // 保存新一轮开始的状态
+            saveCurrentTaskState();
           }, patrolConfig.value.intervalSec * 1000);
         }
       }
@@ -1060,6 +1740,18 @@ export default defineComponent({
       patrolState.value.waiting = false;
       // 发送当前位置停止移动
       sendCmdVel(0, 0);
+
+      // 更新执行状态为已取消
+      if (currentExecutionId.value) {
+        patrolTaskManager.updateExecutionStatus(
+          currentExecutionId.value,
+          "cancelled"
+        );
+        currentExecutionId.value = null;
+      }
+
+      // 保存停止后的状态
+      saveCurrentTaskState();
       redraw();
     };
 
@@ -1067,6 +1759,176 @@ export default defineComponent({
     const removePatrolPoint = (idx: number) => {
       patrolPoints.value.splice(idx, 1);
       redraw();
+    };
+
+    // 清空所有巡检点
+    const clearPatrolPoints = () => {
+      if (patrolPoints.value.length === 0) return;
+      if (!confirm(`确定要清空 ${patrolPoints.value.length} 个巡检点吗？`)) {
+        return;
+      }
+      patrolPoints.value = [];
+      // 重置巡检状态
+      patrolState.value = {
+        running: false,
+        waiting: false,
+        done: false,
+        currentRound: 1,
+        currentIdx: 0,
+        countdownSec: 0,
+      };
+      // 清除任务特定的状态存储
+      if (activeTaskId.value) {
+        const taskStateKey = `patrol_taskstate_${activeTaskId.value}`;
+        localStorage.removeItem(taskStateKey);
+      }
+      activeTaskId.value = null;
+      patrolTaskManager.setActiveTaskId(null);
+      // 清除当前任务状态
+      patrolTaskManager.clearCurrentTaskState();
+      redraw();
+      (window as any).$message?.success("巡检点已清空");
+    };
+
+    // 保存巡检任务
+    const savePatrolTask = async () => {
+      if (!taskName.value.trim()) {
+        (window as any).$message?.warning("请输入任务名称");
+        return;
+      }
+
+      if (patrolPoints.value.length === 0) {
+        (window as any).$message?.warning("请先添加巡检点");
+        return;
+      }
+
+      const taskId = activeTaskId.value || generateTaskId();
+      const task: PatrolTask = {
+        id: taskId,
+        name: taskName.value.trim(),
+        description: taskDescription.value.trim() || undefined,
+        points: patrolPoints.value.map((pt, idx) => ({
+          x: pt.x,
+          y: pt.y,
+          yawDeg: pt.yawDeg,
+          order: idx + 1,
+        })),
+        config: { ...patrolConfig.value },
+        createdAt: activeTaskId.value
+          ? patrolTaskManager.getTask(taskId)?.createdAt ||
+            new Date().toISOString()
+          : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        executionCount: activeTaskId.value
+          ? patrolTaskManager.getTask(taskId)?.executionCount || 0
+          : 0,
+      };
+
+      try {
+        await patrolTaskManager.saveTask(task);
+        patrolTasks.value = patrolTaskManager.getTaskList();
+        activeTaskId.value = task.id;
+        patrolTaskManager.setActiveTaskId(task.id);
+
+        (window as any).$message?.success(`任务"${task.name}"已保存`);
+        showTaskDialog.value = false;
+        // 不清除taskName和taskDescription，以便继续编辑
+      } catch (error) {
+        console.error("保存任务失败:", error);
+        (window as any).$message?.error("保存任务失败");
+      }
+    };
+
+    // 加载巡检任务
+    const loadPatrolTask = async (taskId: string) => {
+      const task = patrolTaskManager.getTask(taskId);
+      if (!task) {
+        (window as any).$message?.warning("任务不存在");
+        return;
+      }
+
+      patrolPoints.value = task.points.map((pt) => ({
+        x: pt.x,
+        y: pt.y,
+        yawDeg: pt.yawDeg,
+      }));
+
+      patrolConfig.value = { ...task.config };
+      activeTaskId.value = task.id;
+      patrolTaskManager.setActiveTaskId(task.id);
+
+      // 重置巡检状态（新任务从头开始）
+      patrolState.value = {
+        running: false,
+        waiting: false,
+        done: false,
+        currentRound: 1,
+        currentIdx: 0,
+        countdownSec: 0,
+      };
+
+      // 更新任务名称显示
+      taskName.value = task.name;
+      taskDescription.value = task.description || "";
+
+      redraw();
+      (window as any).$message?.success(`已加载任务"${task.name}"`);
+      showTaskListDialog.value = false;
+    };
+
+    // 删除任务
+    const deleteTask = async (taskId: string) => {
+      if (!confirm("确定要删除这个任务吗？此操作不可恢复。")) {
+        return;
+      }
+
+      try {
+        await patrolTaskManager.deleteTask(taskId);
+        patrolTasks.value = patrolTaskManager.getTaskList();
+
+        // 清理任务特定的状态存储
+        const taskStateKey = `patrol_taskstate_${taskId}`;
+        localStorage.removeItem(taskStateKey);
+
+        // 如果删除的是当前活跃任务，清空活跃任务
+        if (activeTaskId.value === taskId) {
+          activeTaskId.value = null;
+          patrolTaskManager.setActiveTaskId(null);
+          taskName.value = "";
+          taskDescription.value = "";
+          patrolPoints.value = [];
+          redraw();
+        }
+
+        (window as any).$message?.success("任务已删除");
+      } catch (error) {
+        console.error("删除任务失败:", error);
+        (window as any).$message?.error("删除任务失败");
+      }
+    };
+
+    // 重命名任务
+    const renameTask = async (task: PatrolTask) => {
+      const newName = prompt("请输入新的任务名称：", task.name);
+      if (!newName || newName.trim() === "") return;
+
+      task.name = newName.trim();
+      task.updatedAt = new Date().toISOString();
+
+      try {
+        await patrolTaskManager.saveTask(task);
+        patrolTasks.value = patrolTaskManager.getTaskList();
+
+        // 如果是当前活跃任务，更新显示
+        if (activeTaskId.value === task.id) {
+          taskName.value = task.name;
+        }
+
+        (window as any).$message?.success("任务已重命名");
+      } catch (error) {
+        console.error("重命名任务失败:", error);
+        (window as any).$message?.error("重命名任务失败");
+      }
     };
 
     const sendInitialPose = (x: number, y: number) => {
@@ -1117,13 +1979,162 @@ export default defineComponent({
     const quaternionToYaw = (q: any) =>
       Math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z));
 
+    // 保存当前任务状态
+    const saveCurrentTaskState = () => {
+      if (patrolPoints.value.length > 0) {
+        const taskState = {
+          points: patrolPoints.value,
+          config: patrolConfig.value,
+          state: patrolState.value,
+          activeTaskId: activeTaskId.value,
+          timestamp: new Date().toISOString(),
+        };
+
+        // 保存到任务特定的存储（如果有关联任务）
+        if (activeTaskId.value) {
+          const taskKey = `patrol_taskstate_${activeTaskId.value}`;
+          localStorage.setItem(taskKey, JSON.stringify(taskState));
+          console.log(`巡检任务状态已保存到任务: ${activeTaskId.value}`);
+        }
+
+        // 同时保存到全局存储（向后兼容）
+        patrolTaskManager.saveCurrentTaskState(taskState);
+      }
+    };
+
+    // 恢复任务状态
+    const restoreTaskState = () => {
+      let savedState = null;
+      let savedFromTask = false;
+
+      // 首先尝试从全局存储获取activeTaskId
+      const globalState = patrolTaskManager.getCurrentTaskState();
+      if (globalState && globalState.activeTaskId) {
+        // 尝试从任务特定存储恢复
+        const taskKey = `patrol_taskstate_${globalState.activeTaskId}`;
+        const taskStateData = localStorage.getItem(taskKey);
+        if (taskStateData) {
+          try {
+            savedState = JSON.parse(taskStateData);
+            savedFromTask = true;
+            console.log(`从任务特定存储恢复状态: ${globalState.activeTaskId}`);
+          } catch (error) {
+            console.error("解析任务特定状态失败:", error);
+          }
+        }
+      }
+
+      // 如果没有从任务特定存储恢复，使用全局存储
+      if (!savedState && globalState) {
+        savedState = globalState;
+        console.log("从全局存储恢复状态");
+      }
+
+      if (savedState) {
+        try {
+          patrolPoints.value = savedState.points || [];
+          patrolConfig.value = savedState.config || {
+            totalRounds: 1,
+            intervalSec: 10,
+          };
+          patrolState.value = savedState.state || {
+            running: false,
+            waiting: false,
+            done: false,
+            currentRound: 1,
+            currentIdx: 0,
+            countdownSec: 0,
+          };
+          activeTaskId.value = savedState.activeTaskId || null;
+
+          // 重新绘制地图
+          redraw();
+          console.log("巡检任务状态已恢复");
+        } catch (error) {
+          console.error("恢复任务状态失败:", error);
+        }
+      }
+    };
+
+    // 数据迁移：从旧格式迁移到新格式
+    const migrateOldPatrolData = () => {
+      // 检查是否有旧格式的巡检点数据
+      const oldPoints = localStorage.getItem("patrol_points");
+      if (oldPoints) {
+        try {
+          const points = JSON.parse(oldPoints);
+          if (Array.isArray(points) && points.length > 0) {
+            // 转换为新格式并保存为任务
+            const taskId = generateTaskId();
+            const task: PatrolTask = {
+              id: taskId,
+              name: "迁移的巡检任务",
+              points: points.map((pt: any, idx: number) => ({
+                x: pt.x,
+                y: pt.y,
+                yawDeg: pt.yawDeg || 0,
+                order: idx + 1,
+              })),
+              config: {
+                totalRounds: 1,
+                intervalSec: 10,
+              },
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              executionCount: 0,
+            };
+
+            patrolTaskManager.saveTask(task);
+            localStorage.removeItem("patrol_points");
+            console.log("已迁移旧版巡检数据");
+          }
+        } catch (error) {
+          console.error("迁移旧版巡检数据失败:", error);
+        }
+      }
+    };
+
+    onDeactivated(() => {
+      // 组件被缓存时，取消所有话题订阅以减少资源消耗，但保持ROS WebSocket连接
+      console.log("RosMapView组件被缓存，保存任务状态...");
+      // 保存当前巡检任务状态
+      saveCurrentTaskState();
+      stopCmd(); // 停止速度控制
+      stopPatrol(); // 停止巡检
+      unsubscribeAllTopics(); // 取消所有话题订阅
+      // 注意：这里不断开ROS WebSocket连接，保持连接状态
+    });
+
+    onActivated(() => {
+      // 组件从缓存恢复时，重新订阅话题
+      console.log("RosMapView组件从缓存恢复，恢复任务状态...");
+      // 恢复巡检任务状态
+      restoreTaskState();
+      // 如果ROS连接还存在，重新初始化话题
+      if (ros && connected.value) {
+        statusText.value = "已连接";
+        initTopics();
+      }
+    });
+
     onUnmounted(() => {
+      // 组件真正销毁时才断开ROS连接
+      console.log("RosMapView组件被销毁，断开ROS连接...");
       stopCmd();
       stopPatrol(); // ← 加这行
       mapSub?.unsubscribe();
       amclSub?.unsubscribe();
+      odomSub?.unsubscribe();
       patrolResultSub?.unsubscribe(); // ← 加这行
+      cameraSub?.unsubscribe();
       ros?.close();
+      connected.value = false;
+      // 确保状态保存到localStorage
+      try {
+        localStorage.setItem("rosConnectionStatus", "false");
+      } catch (error) {
+        console.warn("无法保存ROS连接状态:", error);
+      }
     });
 
     return {
@@ -1169,6 +2180,27 @@ export default defineComponent({
       startPatrol,
       stopPatrol,
       removePatrolPoint,
+      currentImage,
+      patrolLogs,
+      saveSnapshot: (imageData: string, round: number, pointIdx: number) => {
+        const point = patrolPoints.value[pointIdx];
+        return saveSnapshot(imageData, round, pointIdx, point);
+      },
+      exportPatrolLogs,
+      clearPatrolLogs,
+
+      // 巡检任务管理
+      patrolTasks,
+      activeTaskId,
+      showTaskDialog,
+      showTaskListDialog,
+      taskName,
+      taskDescription,
+      savePatrolTask,
+      loadPatrolTask,
+      deleteTask,
+      renameTask,
+      clearPatrolPoints,
     };
   },
 });
