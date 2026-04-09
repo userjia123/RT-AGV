@@ -84,17 +84,50 @@
 
 ```
 Chassis_drive/my_car/
-├── applications/          # 应用层代码
-│   ├── main.c            # 主程序入口
-│   ├── my_uart.c        # 串口通信
-│   └── mymain.cpp        # ROS通信节点
-├── Hardware/             # 硬件抽象层
-│   ├── Delay.c/h        # 延时函数
-│   ├── OLED.c/h         # OLED显示
-│   └── OLED_Data.c/h    # 显示字模数据
-└── cubemx/              # STM32外设驱动
-    └── Drivers/         # CMSIS和HAL库
+├── applications/                    # 应用层代码
+│   ├── main.c                      # 主程序入口
+│   ├── my_uart.c                   # 串口通信
+│   ├── mymain.cpp                  # ROS通信节点
+│   └── WatchDog.c                  # 看门狗管理
+│
+├── Hardware/                        # 硬件抽象层
+│   ├── Delay.c/h                   # 延时函数
+│   ├── OLED.c/h                    # OLED显示驱动
+│   └── OLED_Data.c/h               # 显示字模数据
+│
+├── my_app/                          # 核心业务模块
+│   ├── motor.c/h                   # 电机控制
+│   ├── my_encoder.c/h              # 编码器读取
+│   ├── my_motor_thread.c/h         # 电机控制线程
+│   ├── pid.c/h                     # PID控制器
+│   ├── pwm.c/h                     # PWM输出
+│   ├── imu.c/h                     # IMU姿态传感器
+│   ├── HC-14.c/h                   # HC-14无线模块驱动
+│   ├── HC_08.c/h                   # HC-08蓝牙模块驱动
+│   ├── oled_thread.c/h             # OLED显示线程
+│   ├── task.c/h                    # 任务调度
+│   └── file_a.c/h                  # 辅助功能模块
+│
+├── my_ui/                           # 自定义UI组件
+│   ├── my_ui.cpp/h                 # UI主逻辑
+│   ├── button.cpp/h                # 按钮控件
+│   └── bmp.h                       # 位图资源
+│
+├── ui/                              # LVGL UI框架
+│   ├── core/                       # LVGL核心
+│   ├── display/                    # 显示接口
+│   ├── fonts/                      # 字体资源
+│   ├── hardware/                   # 硬件适配层
+│   ├── images/                     # 图片资源
+│   ├── indev/                      # 输入设备
+│   ├── widget/                     # 控件库
+│   ├── ui_conf.c/h                 # UI配置
+│   └── version.h                   # 版本信息
 ```
+
+
+
+
 
 ## 安装指南
 
