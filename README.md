@@ -112,17 +112,7 @@ Chassis_drive/my_car/
 │   ├── my_ui.cpp/h                 # UI主逻辑
 │   ├── button.cpp/h                # 按钮控件
 │   └── bmp.h                       # 位图资源
-│
-├── ui/                              # UI框架
-│   ├── core/                       # u8g2核心
-│   ├── display/                    # 显示接口
-│   ├── fonts/                      # 字体资源
-│   ├── hardware/                   # 硬件适配层
-│   ├── images/                     # 图片资源
-    ├── indev/                      # 输入设备
-    ├── widget/                     # 控件库
-    ├── ui_conf.c/h                 # UI配置
-    └── version.h                   # 版本信息
+
 ```
 
 
