@@ -179,6 +179,31 @@ yarn serve
 4.  **保存地图**：保存前请确保后端服务已开启。
 
 ### 关于强化学习导航
+
+#### 整体架构:
+
+```
+外部目标输入
+    │
+    ▼
+navigation_controller (状态机 10Hz)
+    │
+    ├─ 独立模式: goalCallback → global_planner → 路径
+    └─ 插件模式: move_base → setPlan() → 路径
+            │
+            ▼
+    状态机处理
+    ├─ 正常导航: 纯追踪算法
+    └─ 障碍避让: 调用 DRL 服务
+                    │
+                    ▼
+            move_srv.py (TD3网络)
+                    │
+                    ▼
+            car_srvenv.py (环境感知)
+```
+
+
 项目中集成了强化学习（DRL）进行局部路径规划。
 -   训练模型已迭代 400+ 轮。
 
