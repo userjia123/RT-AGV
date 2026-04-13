@@ -1,0 +1,8 @@
+prefix=/home/su/robot_ws/install
+
+Name: my_planner
+Description: Description of my_planner
+Version: 0.0.0
+Cflags: -I${prefix}/include
+Libs: -L${prefix}/lib 
+Requires: 

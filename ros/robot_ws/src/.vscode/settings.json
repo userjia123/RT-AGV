@@ -1,0 +1,14 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/su/ros_motion_planning/devel/lib/python3/dist-packages",
+        "/home/su/motion_planning_ws/src/ros_motion_planning/devel/lib/python3/dist-packages",
+        "/home/su/cartographer_ws/install_isolated/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/su/ros_motion_planning/devel/lib/python3/dist-packages",
+        "/home/su/motion_planning_ws/src/ros_motion_planning/devel/lib/python3/dist-packages",
+        "/home/su/cartographer_ws/install_isolated/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ]
+}
