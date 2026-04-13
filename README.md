@@ -180,6 +180,8 @@ yarn serve
 
 ### 关于强化学习导航
 
+### 使用TD3网络于传统算法融合
+
 #### 整体架构:
 
 ```
@@ -203,6 +205,8 @@ navigation_controller (状态机 10Hz)
             car_srvenv.py (环境感知)
 ```
 
+### 模型训练
+参考[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
 
 项目中集成了强化学习（DRL）进行局部路径规划。
 -   训练模型已迭代 400+ 轮。
