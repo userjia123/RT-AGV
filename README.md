@@ -180,7 +180,7 @@ yarn serve
 
 ### 关于强化学习导航
 
-### 使用TD3网络于传统算法融合
+#### 使用TD3网络于传统算法融合
 👉 [📖 架构详细说明](ros/robot_ws/src/drl_navigator/README.md)
 #### 整体架构:
 
@@ -205,7 +205,7 @@ navigation_controller (状态机 10Hz)
             car_srvenv.py (环境感知)
 ```
 
-### 模型训练
+#### 模型训练
 - 参考源项目搭建训练环境[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
 
 > 👉 [📖 关于模型训练详细说明](ros/robot_ws/src/TD3/TD3_README.md)
