@@ -207,7 +207,7 @@ navigation_controller (状态机 10Hz)
 
 ### 模型训练
 参考[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
-- 相较项目改进文件
+- 相较原项目改进文件
 
 ```
 各文件职责
@@ -231,9 +231,9 @@ train.launch — 训练专用启动文件
 不启动 Cartographer、move_base、RViz，节省资源
 gui=false加快训练速度，需要观察时改成true
 ```
-
+- 这里是列表文本使用前需要修改的地方:
 ```
-使用前需要修改的地方:
+
 lidar_env.py里的：
 GOAL_X_RANGE = (-4.0, 4.0)   # 根据你的地图大小调整
 GOAL_Y_RANGE = (-4.0, 4.0)
