@@ -206,9 +206,11 @@ navigation_controller (状态机 10Hz)
 ```
 
 ### 模型训练
-参考[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
-- 相较原项目改进文件
+- 参考源项目搭建训练环境[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
 
+> 👉 [📖 关于模型训练详细说明](ros/robot_ws/src/TD3/TD3_README.md)
+
+- 相较原项目改进文件
 ```
 各文件职责
 lidar_env.py — 替换原版velodyne_env.py
