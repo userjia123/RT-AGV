@@ -181,7 +181,7 @@ yarn serve
 ### 关于强化学习导航
 
 ### 使用TD3网络于传统算法融合
-
+👉 [📖 架构详细说明](ros/robot_ws/src/drl_navigator/README.md)
 #### 整体架构:
 
 ```
