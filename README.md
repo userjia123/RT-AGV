@@ -207,6 +207,45 @@ navigation_controller (状态机 10Hz)
 
 ### 模型训练
 参考[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
+- 相较项目改进文件
+
+```
+各文件职责
+lidar_env.py — 替换原版velodyne_env.py
+
+适配  话题，360度激光，450采样点/scan
+激光分20个区间，取每区间最小值
+在 Gazebo 中生成红色小球作为目标点标记
+目标点和机器人位置每次 reset 随机生成
+奖励函数：到达+100，碰撞-100，距离惩罚+近障碍惩罚
+
+train_td3.py — 替换原版train_velodyne_td3.py
+
+Critic 网络改成标准拼接写法（修复原版 bias 丢失问题）
+discount 改为 0.99，batch_size 改为 100
+激光索引修正为state[:20]
+每次评估额外保存带 epoch 编号的备份模型
+
+train.launch — 训练专用启动文件
+
+不启动 Cartographer、move_base、RViz，节省资源
+gui=false加快训练速度，需要观察时改成true
+```
+
+```
+使用前需要修改的地方:
+lidar_env.py里的：
+GOAL_X_RANGE = (-4.0, 4.0)   # 根据你的地图大小调整
+GOAL_Y_RANGE = (-4.0, 4.0)
+state.model_name = "my_robot" # 确认和URDF里的模型名一致
+
+train_td3.py里的：
+LAUNCH_FILE = "train.launch"  # 改成完整路径
+MAX_TIMESTEPS = 1_000_000     # 根据需要调整训练总步数
+
+```
+
+
 
 项目中集成了强化学习（DRL）进行局部路径规划。
 -   训练模型已迭代 400+ 轮。
