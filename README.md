@@ -84,34 +84,34 @@
 
 ```
 Chassis_drive/my_car/
-├── applications/                    # 应用层代码
-│   ├── main.c                      # 主程序入口
-│   ├── my_uart.c                   # 串口通信
-│   ├── mymain.cpp                  # ROS通信节点
-│   └── WatchDog.c                  # 看门狗管理
+├── applications/                    # 应用层代码 (系统入口与对外通信)
+│   ├── main.c                      # 主程序入口 (系统初始化与主循环)
+│   ├── my_uart.c                   # 串口通信底层封装 (数据收发与协议解析)
+│   ├── mymain.cpp                  # ROS通信节点 (C++实现，与上位机交互)
+│   └── WatchDog.c                  # 看门狗管理 (提升系统抗干扰能力)
 │
-├── Hardware/                        # 硬件抽象层
-│   ├── Delay.c/h                   # 延时函数
-│   ├── OLED.c/h                    # OLED显示驱动
-│   └── OLED_Data.c/h               # 显示字模数据
+├── Hardware/                        # 硬件抽象层 (MCU外设驱动)
+│   ├── Delay.c/h                   # 延时函数 (us/ms级精度延时)
+│   ├── OLED.c/h                    # OLED显示驱动 (I2C/SPI接口)
+│   └── OLED_Data.c/h               # 显示字模数据 (ASCII/汉字取模数据)
 │
-├── my_app/                          # 核心业务模块
-│   ├── motor.c/h                   # 电机控制
-│   ├── my_encoder.c/h              # 编码器读取
-│   ├── my_motor_thread.c/h         # 电机控制线程
-│   ├── pid.c/h                     # PID控制器
-│   ├── pwm.c/h                     # PWM输出
-│   ├── imu.c/h                     # IMU姿态传感器
-│   ├── HC-14.c/h                   # 无线模块驱动
-│   ├── HC_08.c/h                   # 蓝牙模块驱动
-│   ├── oled_thread.c/h             # OLED显示线程
-│   ├── task.c/h                    # 任务调度
-│   └── file_a.c/h                  # 辅助功能模块
+├── my_app/                          # 核心业务模块 (算法与逻辑)
+│   ├── motor.c/h                   # 电机控制 (方向与使能控制)
+│   ├── my_encoder.c/h              # 编码器读取 (捕获测速/测距)
+│   ├── my_motor_thread.c/h         # 电机控制线程 (周期性调用PID与电机更新)
+│   ├── pid.c/h                     # PID控制器 (位置环/速度环算法)
+│   ├── pwm.c/h                     # PWM输出 (定时器输出电机驱动波形)
+│   ├── imu.c/h                     # IMU姿态传感器 (I2C读取与数据滤波)
+│   ├── HC-14.c/h                   # 无线模块驱动 (HC-14配置与收发)
+│   ├── HC_08.c/h                   # 蓝牙模块驱动 (HC-08配置与收发)
+│   ├── oled_thread.c/h             # OLED显示线程 (UI周期性刷新逻辑)
+│   ├── task.c/h                    # 任务调度 (各线程的堆栈分配与优先级管理)
+│   └── file_a.c/h                  # 辅助功能模块 (其他工具函数)
 │
-├── my_ui/                           # 自定义UI组件
-│   ├── my_ui.cpp/h                 # UI主逻辑
-│   ├── button.cpp/h                # 按钮控件
-│   └── bmp.h                       # 位图资源
+└── my_ui/                           # 自定义UI组件 (基于OLED的轻量级GUI)
+    ├── my_ui.cpp/h                 # UI主逻辑 (界面切换、组件渲染管理)
+    ├── button.cpp/h                # 按钮控件 (虚拟按键逻辑处理)
+    └── bmp.h                       # 位图资源 (UI图标/Logo的图像数组)
 
 ```
 
