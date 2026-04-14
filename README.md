@@ -83,6 +83,38 @@
 ## 软件架构
 
 ```
+.
+├── Chassis_drive/               # 底盘驱动下位机工程（STM32 + RT-Thread）
+│   ├── my_car/                  # 核心小车工程（电机/编码器/PID/IMU/通信/UI 等）
+│   └── 引脚配置.txt             # MCU 引脚与外设配置说明
+│
+├── ros/                         # ROS 上位机相关（建图、导航、强化学习等）
+│   ├── robot_ws/                # Catkin 工作空间（build/devel/src/.catkin_workspace）
+│   ├── world/                   # Gazebo 仿真场景/地图相关资源
+│   ├── list.txt                 # 功能包或节点清单（文档用）
+│   └── README.md（如存在）      # ROS 端使用/训练说明
+│
+├── web/                         # Web 可视化与巡检日志系统
+│   ├── agv-web-visible/         # Vue 前端工程（3D 地图、巡检任务、日志界面）
+│   ├── server/                  # Node.js/Express 后端服务（地图与日志接口）
+│   ├── public/                  # 静态资源（地图文件、巡检日志/图片等）
+│   └── README.md                # Web 端详细说明与部署步骤
+│
+├── CAD/part/                    # 结构设计 CAD 模型（SolidWorks 零部件与装配体）
+│   ├── 底板尺寸.PDF             # 底板尺寸图纸
+│   ├── 智能体装配体.SLDASM      # 整车装配体
+│   └── 305底板.STEP 等         # 关键零部件 STEP/SLDPRT 文件
+│
+├── img/                         # 项目图片与截图（展示、文档用）
+│   ├── RL1.jpg                  # 强化学习相关截图
+│   ├── ROS_XJ.png / WEBROS1.png # ROS 与 Web 界面截图
+│   └── 巡检快照*.png            # 巡检日志示例截图
+│
+├── README.md                    # 项目主文档（中文）
+├── README.en.md                 # 项目主文档（英文）
+├── LICENSE                      # 开源协议：GPL-3.0
+└── .gitignore                   # 版本控制忽略规则
+
 
 ```
 
