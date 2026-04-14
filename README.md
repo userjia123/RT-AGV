@@ -92,7 +92,7 @@
 │   ├── robot_ws/                # Catkin 工作空间（build/devel/src/.catkin_workspace）
 │   ├── world/                   # Gazebo 仿真场景/地图相关资源
 │   ├── list.txt                 # 功能包或节点清单（文档用）
-│   └── README.md（如存在）      # ROS 端使用/训练说明
+│   └── README.md                # ROS 端使用/训练说明
 │
 ├── web/                         # Web 可视化与巡检日志系统
 │   ├── agv-web-visible/         # Vue 前端工程（3D 地图、巡检任务、日志界面）
