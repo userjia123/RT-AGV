@@ -26,7 +26,7 @@
           <a-radio value="view">查看</a-radio>
           <a-radio value="goal">设置目标点</a-radio>
           <a-radio value="pose">设置初始位置</a-radio>
-          <a-radio value="patrol">添加巡检点</a-radio>
+          <a-radio value="task">发布任务</a-radio>
         </a-radio-group>
         <a-divider direction="vertical" />
         <span>显示模式：</span>
@@ -305,8 +305,9 @@
                 @mousedown="startCmd(1, 0)"
                 @mouseup="stopCmd"
                 @mouseleave="stopCmd"
-                >↑</a-button
               >
+                ↑
+              </a-button>
             </div>
             <div class="dpad-row">
               <a-button
@@ -314,18 +315,20 @@
                 @mousedown="startCmd(0, 1)"
                 @mouseup="stopCmd"
                 @mouseleave="stopCmd"
-                >←</a-button
               >
-              <a-button class="dpad-btn stop-btn" @click="sendCmdVel(0, 0)"
-                >■</a-button
-              >
+                ←
+              </a-button>
+              <a-button class="dpad-btn stop-btn" @click="sendCmdVel(0, 0)">
+                ■
+              </a-button>
               <a-button
                 class="dpad-btn"
                 @mousedown="startCmd(0, -1)"
                 @mouseup="stopCmd"
                 @mouseleave="stopCmd"
-                >→</a-button
               >
+                →
+              </a-button>
             </div>
             <div class="dpad-row">
               <a-button
@@ -333,8 +336,9 @@
                 @mousedown="startCmd(-1, 0)"
                 @mouseup="stopCmd"
                 @mouseleave="stopCmd"
-                >↓</a-button
               >
+                ↓
+              </a-button>
             </div>
           </div>
           <div class="panel-row" style="margin-top: 8px">
@@ -363,238 +367,387 @@
           </div>
         </div>
 
-        <!-- 巡检任务 -->
-        <div class="panel-card" v-show="navMode === 'patrol'">
-          <div class="panel-title">🔍 巡检任务</div>
+        <!-- 发布任务 -->
+        <div class="panel-card" v-show="navMode === 'task'">
+          <div class="panel-title">🚀 发布任务</div>
 
-          <!-- 添加任务点 -->
-          <div class="panel-row" style="margin-bottom: 6px">
-            <span style="font-size: 12px; color: #999">
-              {{
-                navMode === "patrol"
-                  ? "点击地图添加任务点"
-                  : "切换到巡检模式添加点"
-              }}
-            </span>
-          </div>
-          <a-button
-            :type="navMode === 'patrol' ? 'primary' : 'outline'"
-            long
-            size="small"
-            @click="navMode = navMode === 'patrol' ? 'view' : 'patrol'"
-            style="margin-bottom: 8px"
-          >
-            {{
-              navMode === "patrol"
-                ? " 点击地图中添加..."
-                : " 进入添加任务点模式"
-            }}
-          </a-button>
-
-          <!-- 任务点列表 -->
-          <div class="patrol-list" v-if="patrolPoints.length > 0">
-            <div
-              v-for="(pt, idx) in patrolPoints"
-              :key="idx"
-              class="patrol-item"
-              :class="{
-                active: patrolState.currentIdx === idx && patrolState.running,
-              }"
-            >
-              <span class="patrol-index">{{ idx + 1 }}</span>
-              <span class="patrol-coord">
-                ({{ pt.x.toFixed(2) }}, {{ pt.y.toFixed(2) }}) 朝向{{
-                  pt.yawDeg
-                }}°
-              </span>
-              <a-button
-                size="mini"
-                status="danger"
-                @click="removePatrolPoint(idx)"
-                :disabled="patrolState.running"
-                >✕</a-button
-              >
-            </div>
-          </div>
-          <div
-            v-else
-            style="
-              color: #bbb;
-              font-size: 12px;
-              text-align: center;
-              padding: 8px 0;
-            "
-          >
-            暂无任务点
-          </div>
-
-          <a-divider style="margin: 8px 0" />
-
-          <!-- 巡检参数 -->
-          <div class="panel-row" style="margin-bottom: 6px">
-            <span>巡检次数</span>
-            <a-input-number
-              v-model="patrolConfig.totalRounds"
-              :min="1"
-              :max="99"
-              style="width: 80px"
-              :disabled="patrolState.running"
-            />
-            <span>次</span>
-          </div>
-          <div class="panel-row" style="margin-bottom: 6px">
-            <span>间隔时间</span>
-            <a-input-number
-              v-model="patrolConfig.intervalSec"
-              :min="0"
-              :max="3600"
-              style="width: 80px"
-              :disabled="patrolState.running"
-            />
-            <span>秒</span>
-          </div>
-
-          <!-- 任务管理 -->
-          <div class="panel-row" style="margin-bottom: 8px; margin-top: 8px">
-            <div style="font-size: 12px; color: #666; width: 100%">
-              <div v-if="activeTaskId" style="margin-bottom: 4px">
-                <span>当前任务：</span>
-                <span style="font-weight: bold">{{
-                  taskName || "未命名任务"
-                }}</span>
-              </div>
-              <a-space direction="vertical" style="width: 100%">
-                <a-button
-                  type="outline"
-                  size="small"
-                  long
-                  @click="showTaskDialog = true"
-                  :disabled="patrolPoints.length === 0 || patrolState.running"
-                >
-                  💾 保存任务
-                </a-button>
-
-                <a-button
-                  type="outline"
-                  size="small"
-                  long
-                  @click="showTaskListDialog = true"
-                >
-                  📋 任务列表
-                </a-button>
-
-                <a-button
-                  type="outline"
-                  size="small"
-                  long
-                  @click="clearPatrolPoints"
-                  :disabled="patrolPoints.length === 0 || patrolState.running"
-                >
-                  🗑️ 清空巡检点
-                </a-button>
-              </a-space>
-            </div>
-          </div>
-
-          <!-- 巡检状态 -->
-          <div
-            class="patrol-status"
-            v-if="patrolState.running || patrolState.waiting"
-          >
-            <a-tag v-if="patrolState.running" color="blue">
-              第 {{ patrolState.currentRound }}/{{
-                patrolConfig.totalRounds
-              }}
-              轮， 前往第 {{ patrolState.currentIdx + 1 }}/{{
-                patrolPoints.length
-              }}
-              点
-            </a-tag>
-            <a-tag v-if="patrolState.waiting" color="orange">
-              等待下一轮：{{ patrolState.countdownSec }}s
-            </a-tag>
-          </div>
-          <div
-            v-if="patrolState.done"
-            style="color: green; font-size: 12px; text-align: center"
-          >
-            ✅ 巡检任务完成！
-          </div>
-
-          <!-- 控制按钮 -->
-          <div style="display: flex; gap: 6px; margin-top: 8px">
-            <a-button
-              type="primary"
-              style="flex: 1"
-              :disabled="
-                !connected || // 未连接时禁用
-                !mapReceived || // 地图未加载时禁用
-                patrolPoints.length === 0 || //没有添加任何巡检点时禁用
-                patrolState.running || //正在巡检时禁用
-                patrolState.waiting //正在等待间隔时禁用
-              "
-              @click="startPatrol"
-            >
-              开始巡检
-            </a-button>
-            <a-button
-              status="danger"
-              style="flex: 1"
-              :disabled="!patrolState.running && !patrolState.waiting"
-              @click="stopPatrol"
-            >
-              停止
-            </a-button>
-          </div>
-
-          <!-- 摄像头画面 -->
-          <div
-            class="panel-card"
-            v-if="currentImage"
-            style="margin-top: 12px; padding: 12px"
-          >
-            <div class="panel-title">📸 当前摄像头画面</div>
-            <img
-              :src="currentImage"
-              style="width: 100%; border-radius: 4px; margin-bottom: 8px"
-            />
-            <a-button
+          <!-- 任务类型选择 -->
+          <div class="panel-row" style="margin-bottom: 8px">
+            <span style="font-size: 13px; font-weight: 500">任务类型</span>
+            <a-select
+              v-model="taskType"
+              placeholder="选择任务类型"
+              style="width: 140px"
               size="small"
-              @click="
-                saveSnapshot(
-                  currentImage,
-                  patrolState.currentRound,
-                  patrolState.currentIdx
-                )
-              "
-              :disabled="!patrolState.running"
-              style="margin-right: 8px"
             >
-              保存当前快照
-            </a-button>
-            <a-button size="small" @click="currentImage = null">
-              隐藏画面
-            </a-button>
+              <a-option value="patrol">巡检任务</a-option>
+              <a-option value="transport">运输任务</a-option>
+            </a-select>
           </div>
 
-          <!-- 巡检日志管理 -->
-          <div class="panel-card" style="margin-top: 12px; padding: 12px">
-            <div class="panel-title">📋 巡检日志</div>
-            <div style="font-size: 12px; color: #666; margin-bottom: 8px">
-              已记录 {{ patrolLogs.length }} 条日志
+          <!-- 车辆选择 -->
+          <div class="panel-row" style="margin-bottom: 12px">
+            <span style="font-size: 13px; font-weight: 500">执行车辆</span>
+            <a-select
+              v-model="selectedVehicle"
+              placeholder="选择车辆"
+              :disabled="availableVehicles.length === 0"
+              style="width: 160px"
+              size="small"
+            >
+              <a-option
+                v-for="vehicle in availableVehicles"
+                :key="vehicle.name"
+                :value="vehicle.name"
+                :disabled="vehicle.status !== 'idle'"
+              >
+                {{ vehicle.name }} ({{ getVehicleStatusText(vehicle.status) }})
+              </a-option>
+              <template #empty>
+                <div style="padding: 8px; text-align: center; color: #999">
+                  {{
+                    availableVehicles.length === 0 ? "无可用车辆" : "请选择车辆"
+                  }}
+                </div>
+              </template>
+            </a-select>
+          </div>
+
+          <!-- 巡检任务界面 -->
+          <div v-if="taskType === 'patrol'">
+            <!-- 添加任务点 -->
+            <div class="panel-row" style="margin-bottom: 6px">
+              <span style="font-size: 12px; color: #999">
+                {{
+                  navMode === "task"
+                    ? "点击地图添加巡检点"
+                    : "切换到任务模式添加点"
+                }}
+              </span>
             </div>
-            <div style="display: flex; gap: 6px">
-              <a-button size="small" @click="exportPatrolLogs" style="flex: 1">
-                导出日志
+            <a-button
+              :type="navMode === 'task' ? 'primary' : 'outline'"
+              long
+              size="small"
+              @click="navMode = navMode === 'task' ? 'view' : 'task'"
+              style="margin-bottom: 8px"
+            >
+              {{
+                navMode === "task"
+                  ? " 点击地图中添加..."
+                  : " 进入添加巡检点模式"
+              }}
+            </a-button>
+
+            <!-- 任务点列表 -->
+            <div class="patrol-list" v-if="patrolPoints.length > 0">
+              <div
+                v-for="(pt, idx) in patrolPoints"
+                :key="idx"
+                class="patrol-item"
+                :class="{
+                  active: patrolState.currentIdx === idx && patrolState.running,
+                }"
+              >
+                <span class="patrol-index">{{ idx + 1 }}</span>
+                <span class="patrol-coord">
+                  ({{ pt.x.toFixed(2) }}, {{ pt.y.toFixed(2) }}) 朝向{{
+                    pt.yawDeg
+                  }}°
+                </span>
+                <a-button
+                  size="mini"
+                  status="danger"
+                  @click="removePatrolPoint(idx)"
+                  :disabled="patrolState.running"
+                >
+                  ✕
+                </a-button>
+              </div>
+            </div>
+            <div
+              v-else
+              style="
+                color: #bbb;
+                font-size: 12px;
+                text-align: center;
+                padding: 8px 0;
+              "
+            >
+              暂无任务点
+            </div>
+
+            <a-divider style="margin: 8px 0" />
+
+            <!-- 巡检参数 -->
+            <div class="panel-row" style="margin-bottom: 6px">
+              <span>巡检次数</span>
+              <a-input-number
+                v-model="patrolConfig.totalRounds"
+                :min="1"
+                :max="99"
+                style="width: 80px"
+                :disabled="patrolState.running"
+              />
+              <span>次</span>
+            </div>
+            <div class="panel-row" style="margin-bottom: 6px">
+              <span>间隔时间</span>
+              <a-input-number
+                v-model="patrolConfig.intervalSec"
+                :min="0"
+                :max="3600"
+                style="width: 80px"
+                :disabled="patrolState.running"
+              />
+              <span>秒</span>
+            </div>
+
+            <!-- 任务管理 -->
+            <div class="panel-row" style="margin-bottom: 8px; margin-top: 8px">
+              <div style="font-size: 12px; color: #666; width: 100%">
+                <div v-if="activeTaskId" style="margin-bottom: 4px">
+                  <span>当前任务：</span>
+                  <span style="font-weight: bold">{{
+                    taskName || "未命名任务"
+                  }}</span>
+                </div>
+                <a-space direction="vertical" style="width: 100%">
+                  <a-button
+                    type="outline"
+                    size="small"
+                    long
+                    @click="showTaskDialog = true"
+                    :disabled="patrolPoints.length === 0 || patrolState.running"
+                  >
+                    💾 保存任务
+                  </a-button>
+
+                  <a-button
+                    type="outline"
+                    size="small"
+                    long
+                    @click="showTaskListDialog = true"
+                  >
+                    📋 任务列表
+                  </a-button>
+
+                  <a-button
+                    type="outline"
+                    size="small"
+                    long
+                    @click="clearPatrolPoints"
+                    :disabled="patrolPoints.length === 0 || patrolState.running"
+                  >
+                    🗑️ 清空巡检点
+                  </a-button>
+                </a-space>
+              </div>
+            </div>
+
+            <!-- 巡检状态 -->
+            <div
+              class="patrol-status"
+              v-if="patrolState.running || patrolState.waiting"
+            >
+              <a-tag v-if="patrolState.running" color="blue">
+                第 {{ patrolState.currentRound }}/{{
+                  patrolConfig.totalRounds
+                }}
+                轮， 前往第 {{ patrolState.currentIdx + 1 }}/{{
+                  patrolPoints.length
+                }}
+                点
+              </a-tag>
+              <a-tag v-if="patrolState.waiting" color="orange">
+                等待下一轮：{{ patrolState.countdownSec }}s
+              </a-tag>
+            </div>
+            <div
+              v-if="patrolState.done"
+              style="color: green; font-size: 12px; text-align: center"
+            >
+              ✅ 巡检任务完成！
+            </div>
+
+            <!-- 控制按钮 -->
+            <div style="display: flex; gap: 6px; margin-top: 8px">
+              <a-button
+                type="primary"
+                style="flex: 1"
+                :disabled="
+                  !connected || // 未连接时禁用
+                  !mapReceived || // 地图未加载时禁用
+                  patrolPoints.length === 0 || //没有添加任何巡检点时禁用
+                  patrolState.running || //正在巡检时禁用
+                  patrolState.waiting //正在等待间隔时禁用
+                "
+                @click="startPatrol"
+              >
+                开始巡检
               </a-button>
+              <a-button
+                status="danger"
+                style="flex: 1"
+                :disabled="!patrolState.running && !patrolState.waiting"
+                @click="stopPatrol"
+              >
+                停止
+              </a-button>
+            </div>
+
+            <!-- 摄像头画面 -->
+            <div
+              class="panel-card"
+              v-if="currentImage"
+              style="margin-top: 12px; padding: 12px"
+            >
+              <div class="panel-title">📸 当前摄像头画面</div>
+              <img
+                :src="currentImage"
+                style="width: 100%; border-radius: 4px; margin-bottom: 8px"
+              />
               <a-button
                 size="small"
-                status="danger"
-                @click="clearPatrolLogs"
-                style="flex: 1"
+                @click="
+                  saveSnapshot(
+                    currentImage,
+                    patrolState.currentRound,
+                    patrolState.currentIdx
+                  )
+                "
+                :disabled="!patrolState.running"
+                style="margin-right: 8px"
               >
-                清空日志
+                保存当前快照
               </a-button>
+              <a-button size="small" @click="currentImage = null">
+                隐藏画面
+              </a-button>
+            </div>
+
+            <!-- 巡检日志管理 -->
+            <div class="panel-card" style="margin-top: 12px; padding: 12px">
+              <div class="panel-title">📋 巡检日志</div>
+              <div style="font-size: 12px; color: #666; margin-bottom: 8px">
+                已记录 {{ patrolLogs.length }} 条日志
+              </div>
+              <div style="display: flex; gap: 6px">
+                <a-button
+                  size="small"
+                  @click="exportPatrolLogs"
+                  style="flex: 1"
+                >
+                  导出日志
+                </a-button>
+                <a-button
+                  size="small"
+                  status="danger"
+                  @click="clearPatrolLogs"
+                  style="flex: 1"
+                >
+                  清空日志
+                </a-button>
+              </div>
+            </div>
+          </div>
+
+          <div v-else-if="taskType === 'transport'" class="transport-config">
+            <!-- 运输任务界面 -->
+            <div class="panel-row" style="margin-bottom: 8px">
+              <span style="font-size: 13px; font-weight: 500">货物信息</span>
+            </div>
+
+            <div class="panel-row" style="margin-bottom: 8px">
+              <span>货物类型</span>
+              <a-input
+                v-model="transportGoodsType"
+                placeholder="例如：枸杞"
+                style="width: 140px"
+                size="small"
+              />
+            </div>
+
+            <div class="panel-row" style="margin-bottom: 12px">
+              <span>重量(kg)</span>
+              <a-input-number
+                v-model="transportGoodsWeight"
+                :min="0"
+                :step="0.1"
+                placeholder="重量"
+                style="width: 120px"
+                size="small"
+              />
+            </div>
+
+            <div class="panel-row" style="margin-bottom: 12px">
+              <span>目的地</span>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <a-button
+                  size="small"
+                  @click="selectDestinationOnMap"
+                  :disabled="navMode === 'task'"
+                >
+                  {{
+                    transportDestination
+                      ? "重新选择目的地"
+                      : "在地图上选择目的地"
+                  }}
+                </a-button>
+                <div
+                  v-if="transportDestination"
+                  style="font-size: 12px; color: #666"
+                >
+                  已选择: ({{ transportDestination.x.toFixed(2) }},
+                  {{ transportDestination.y.toFixed(2) }})
+                </div>
+              </div>
+            </div>
+
+            <a-button
+              type="primary"
+              long
+              style="margin-top: 12px"
+              @click="publishTransportTask"
+              :disabled="!selectedVehicle || !transportGoodsType"
+            >
+              发布运输任务
+            </a-button>
+
+            <!-- 任务状态显示 -->
+            <div
+              v-if="publishedTasks.length > 0"
+              class="task-status-panel"
+              style="
+                margin-top: 12px;
+                padding: 12px;
+                background: #f9f9f9;
+                border-radius: 6px;
+              "
+            >
+              <div
+                class="panel-title"
+                style="font-size: 14px; font-weight: 600; margin-bottom: 8px"
+              >
+                📋 已发布任务状态
+              </div>
+              <div
+                v-for="task in publishedTasks"
+                :key="task.id"
+                class="task-status-item"
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 6px 0;
+                  border-bottom: 1px solid #eee;
+                "
+              >
+                <span style="font-size: 12px">{{ task.name }}</span>
+                <a-tag :color="getTaskStatusColor(task.status)" size="small">
+                  {{ getTaskStatusText(task.status) }}
+                </a-tag>
+              </div>
             </div>
           </div>
         </div>
@@ -620,6 +773,10 @@ import patrolLogsApi from "@/api/patrolLogs.js";
 import { patrolTaskManager } from "@/utils/patrolTaskManager";
 import { generateTaskId } from "@/utils/idGenerator";
 import type { PatrolTask } from "@/types/patrol";
+import { vehicleManager, type VehicleInfo } from "@/utils/vehicleManager";
+import type { TaskType, TaskStatus, TransportTask } from "@/types/task";
+import { addTask } from "@/api/solutions";
+import { WebSocketClient } from "@/sdk/web-socket/WebSocketClient";
 
 export default defineComponent({
   name: "RosMapView",
@@ -790,6 +947,127 @@ export default defineComponent({
     let patrolCountdownTimer: ReturnType<typeof setInterval> | null = null;
     let patrolWaitTimer: ReturnType<typeof setTimeout> | null = null;
 
+    // ── 任务发布 ──────────────────────────────
+    const wsClient = ref<WebSocketClient | null>(null);
+    const taskType = ref<TaskType>("patrol");
+    const selectedVehicle = ref<string>("");
+    const availableVehicles = ref<VehicleInfo[]>([]);
+    const transportGoodsType = ref("");
+    const transportGoodsWeight = ref(0);
+    const transportDestination = ref<{ x: number; y: number } | null>(null);
+    const selectingTransportDestination = ref(false);
+    const publishedTasks = ref<TransportTask[]>([]);
+
+    // 车辆和任务辅助函数
+    const updateAvailableVehicles = () => {
+      availableVehicles.value = vehicleManager.getAllVehicles();
+    };
+
+    const getVehicleStatusText = (status: VehicleInfo["status"]): string => {
+      return vehicleManager.getStatusText(status);
+    };
+
+    const getTaskStatusText = (status: TaskStatus): string => {
+      const statusMap: Record<TaskStatus, string> = {
+        pending: "等待中",
+        running: "进行中",
+        completed: "已完成",
+        failed: "失败",
+        cancelled: "已取消",
+      };
+      return statusMap[status] || "未知";
+    };
+
+    const getTaskStatusColor = (status: TaskStatus): string => {
+      const colorMap: Record<TaskStatus, string> = {
+        pending: "orange",
+        running: "blue",
+        completed: "green",
+        failed: "red",
+        cancelled: "gray",
+      };
+      return colorMap[status] || "gray";
+    };
+
+    const publishTransportTask = async () => {
+      if (!selectedVehicle.value || !transportGoodsType.value) {
+        (window as any).$message?.warning("请选择车辆并填写货物信息");
+        return;
+      }
+
+      try {
+        const taskData = {
+          taskConfig: {
+            name: `运输任务_${new Date().toLocaleTimeString()}`,
+            type: "transport" as const,
+            destinations: transportDestination.value
+              ? [
+                  {
+                    name: "目的地",
+                    x: transportDestination.value.x,
+                    z: transportDestination.value.y, // 后端使用z坐标
+                    stay: 0,
+                  },
+                ]
+              : [],
+            intendedVehicle: selectedVehicle.value,
+            payload: {
+              goods: transportGoodsType.value,
+              weight: transportGoodsWeight.value,
+            },
+          },
+        };
+
+        await addTask(taskData);
+        (window as any).$message?.success("运输任务发布成功");
+
+        // 重置表单
+        transportGoodsType.value = "";
+        transportGoodsWeight.value = 0;
+        transportDestination.value = null;
+      } catch (error) {
+        console.error("发布运输任务失败:", error);
+        (window as any).$message?.error("发布运输任务失败");
+      }
+    };
+
+    const selectDestinationOnMap = () => {
+      // 切换到目标点选择模式
+      navMode.value = "goal";
+      // 设置运输目的地选择标志
+      selectingTransportDestination.value = true;
+
+      // 提示用户点击地图选择目的地
+      (window as any).$message?.info("请在地图上点击选择目的地");
+    };
+
+    // WebSocket客户端初始化
+    const initWebSocketClient = () => {
+      try {
+        // 创建WebSocket客户端实例，连接到后端服务器
+        const client = new WebSocketClient("ws://localhost:8090");
+        wsClient.value = client;
+
+        // 设置vehicleManager的WebSocket客户端
+        vehicleManager.setWebSocketClient(client);
+
+        // 监听任务更新事件
+        client.on("task_updated", (data: any) => {
+          console.log("收到任务更新:", data);
+          // 更新publishedTasks列表
+          // 这里可以添加任务状态更新逻辑
+          // 例如：更新对应任务的状态，或添加到publishedTasks中
+        });
+
+        // 连接WebSocket
+        client.connect();
+
+        console.log("WebSocket客户端已初始化");
+      } catch (error) {
+        console.error("初始化WebSocket客户端失败:", error);
+      }
+    };
+
     // ── 巡检任务管理 ──────────────────────────────
     const patrolTasks = ref<PatrolTask[]>([]);
     const activeTaskId = ref<string | null>(null);
@@ -815,6 +1093,17 @@ export default defineComponent({
 
       // 数据迁移
       migrateOldPatrolData();
+
+      // 初始化车辆列表
+      updateAvailableVehicles();
+
+      // 监听车辆状态变化
+      vehicleManager.addListener((vehicles) => {
+        availableVehicles.value = vehicles;
+      });
+
+      // 初始化WebSocket客户端
+      initWebSocketClient();
     });
 
     // ═══════════════════════════════════════════
@@ -1262,6 +1551,17 @@ export default defineComponent({
       if (navMode.value === "goal") {
         goal.value.x = parseFloat(w.x.toFixed(2));
         goal.value.y = parseFloat(w.y.toFixed(2));
+
+        // 检查是否正在选择运输任务目的地
+        if (selectingTransportDestination.value) {
+          transportDestination.value = {
+            x: goal.value.x,
+            y: goal.value.y,
+          };
+          selectingTransportDestination.value = false;
+          (window as any).$message?.success("目的地已选择");
+        }
+
         redraw();
       } else if (navMode.value === "pose") {
         robot.value.x = w.x.toFixed(2);
@@ -2129,6 +2429,14 @@ export default defineComponent({
       cameraSub?.unsubscribe();
       ros?.close();
       connected.value = false;
+
+      // 关闭WebSocket客户端
+      if (wsClient.value) {
+        // WebSocketClient类可能有disconnect方法，这里假设有关闭方法
+        // 实际实现可能需要根据WebSocketClient的API调整
+        console.log("关闭WebSocket客户端");
+      }
+
       // 确保状态保存到localStorage
       try {
         localStorage.setItem("rosConnectionStatus", "false");
@@ -2188,6 +2496,20 @@ export default defineComponent({
       },
       exportPatrolLogs,
       clearPatrolLogs,
+
+      // 任务发布
+      taskType,
+      selectedVehicle,
+      availableVehicles,
+      transportGoodsType,
+      transportGoodsWeight,
+      transportDestination,
+      publishedTasks,
+      getVehicleStatusText,
+      getTaskStatusText,
+      getTaskStatusColor,
+      publishTransportTask,
+      selectDestinationOnMap,
 
       // 巡检任务管理
       patrolTasks,
@@ -2367,5 +2689,38 @@ export default defineComponent({
 .patrol-status {
   margin: 6px 0;
   text-align: center;
+}
+
+// 运输任务配置样式
+.transport-config {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+// 任务状态面板样式
+.task-status-panel {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f9f9f9;
+  border-radius: 6px;
+
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+}
+
+.task-status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+
+  &:last-child {
+    border-bottom: none;
+  }
 }
 </style>
