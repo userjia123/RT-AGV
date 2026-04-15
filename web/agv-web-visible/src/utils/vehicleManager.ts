@@ -186,7 +186,7 @@ class VehicleManager {
 
     // 监听AGV状态变更事件
     this.webSocketClient.on("agv_status_changed", (data: any) => {
-      console.log("收到AGV状态更新:", data);
+      console.log("收到AGV状态更新:", JSON.stringify(data, null, 2));
       // 根据实际数据结构更新车辆状态
       // 示例数据格式：{ agvId: string, status: string, battery: number, location: { x, y }, currentTask: string }
       if (data.agvId) {
@@ -206,12 +206,29 @@ class VehicleManager {
 
     // 监听任务更新事件
     this.webSocketClient.on("task_updated", (data: any) => {
-      console.log("收到任务更新:", data);
+      console.log("收到任务更新:", JSON.stringify(data, null, 2));
+      console.log(
+        "字段名检查: assignedAGV=",
+        data.assignedAGV,
+        "assignedAgv=",
+        data.assignedAgv
+      );
       // 根据任务更新更新相关车辆状态
       // 示例数据格式：{ taskId: string, status: string, assignedAgv: string }
-      if (data.assignedAgv && data.status) {
-        const vehicleStatus = data.status === "completed" ? "idle" : "busy";
-        this.updateVehicleStatus(data.assignedAgv, vehicleStatus, data.taskId);
+      // 兼容两种可能的字段名：assignedAGV（接口定义）和 assignedAgv（可能的后端实际字段）
+      const assignedAgv = data.assignedAGV || data.assignedAgv;
+      if (assignedAgv && data.status) {
+        const idleStatuses = ["completed", "failed", "cancelled"];
+        const vehicleStatus = idleStatuses.includes(data.status)
+          ? "idle"
+          : "busy";
+        this.updateVehicleStatus(assignedAgv, vehicleStatus, data.taskId);
+      } else {
+        console.warn("任务更新事件缺少必要字段:", {
+          assignedAgv,
+          status: data.status,
+          taskId: data.taskId,
+        });
       }
     });
   }

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- C++ Task Executor Node -->
+  <node name="task_executor" pkg="task_executor" type="task_executor_cpp" output="screen">
+    <rosparam command="load" file="$(find task_executor)/config/task_config.yaml" />
+
+    <!-- 话题重映射 -->
+    <remap from="/task_command" to="/task_command" />
+    <remap from="/task_status" to="/task_status" />
+    <remap from="/move_base_simple/goal" to="/move_base_simple/goal" />
+    <remap from="/move_base/result" to="/move_base/result" />
+
+    <!-- 参数设置 -->
+    <param name="max_queue_size" value="100" />
+    <param name="default_interval_sec" value="2.0" />
+    <param name="log_level" value="INFO" />
+  </node>
+</launch>

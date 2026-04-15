@@ -1,5 +1,10 @@
 // 巡检任务管理器
-import { PatrolTask, PatrolExecution } from "@/types/patrol";
+import type { PatrolTask } from "@/types/task";
+import type {
+  PatrolExecution,
+  PatrolPoint,
+  PatrolConfig,
+} from "@/types/patrol";
 import { generateTaskId, generateExecutionId } from "./idGenerator";
 
 class PatrolTaskManager {
@@ -23,7 +28,9 @@ class PatrolTaskManager {
   getTask(taskId: string): PatrolTask | null {
     const key = `${this.STORAGE_PREFIX}task_${taskId}`;
     const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : null;
+    if (!data) return null;
+    const taskData = JSON.parse(data);
+    return this.normalizeTask(taskData);
   }
 
   /**
@@ -35,8 +42,11 @@ class PatrolTaskManager {
     const data = localStorage.getItem(key);
     const tasks: PatrolTask[] = data ? JSON.parse(data) : [];
 
+    // 规范化每个任务
+    const normalizedTasks = tasks.map((task) => this.normalizeTask(task));
+
     // 按更新时间倒序排序
-    return tasks.sort(
+    return normalizedTasks.sort(
       (a, b) =>
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
@@ -206,6 +216,35 @@ class PatrolTaskManager {
    */
   clearCurrentTaskState(): void {
     localStorage.removeItem("patrol_current_state");
+  }
+
+  /**
+   * 规范化任务数据（确保包含所有必需字段）
+   * @param taskData 从存储中读取的任务数据
+   * @returns 规范化的PatrolTask对象
+   */
+  private normalizeTask(taskData: any): PatrolTask {
+    // 确保任务类型字段存在
+    if (!taskData.type) {
+      taskData.type = "patrol";
+    }
+    // 确保任务状态字段存在
+    if (!taskData.status) {
+      taskData.status = "pending";
+    }
+    // 确保分配车辆字段存在（可选）
+    if (!taskData.assignedVehicle) {
+      taskData.assignedVehicle = "";
+    }
+    // 确保创建者字段存在（可选）
+    if (!taskData.createdBy) {
+      taskData.createdBy = "";
+    }
+    // 确保优先级字段存在（可选）
+    if (!taskData.priority) {
+      taskData.priority = 5;
+    }
+    return taskData as PatrolTask;
   }
 
   /**

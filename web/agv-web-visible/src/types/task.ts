@@ -8,6 +8,9 @@ import type { PatrolPoint, PatrolConfig } from "./patrol";
 // 任务类型
 export type TaskType = "patrol" | "transport";
 
+// 执行模式
+export type ExecutionMode = "frontend" | "backend";
+
 // 任务状态
 export type TaskStatus =
   | "pending"

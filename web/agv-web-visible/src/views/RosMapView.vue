@@ -385,6 +385,20 @@
             </a-select>
           </div>
 
+          <!-- 执行模式选择 -->
+          <div class="panel-row" style="margin-bottom: 8px">
+            <span style="font-size: 13px; font-weight: 500">执行模式</span>
+            <a-select
+              v-model="executionMode"
+              placeholder="选择执行模式"
+              style="width: 140px"
+              size="small"
+            >
+              <a-option value="frontend">前端模式</a-option>
+              <a-option value="backend">后端模式</a-option>
+            </a-select>
+          </div>
+
           <!-- 车辆选择 -->
           <div class="panel-row" style="margin-bottom: 12px">
             <span style="font-size: 13px; font-weight: 500">执行车辆</span>
@@ -420,7 +434,7 @@
               <span style="font-size: 12px; color: #999">
                 {{
                   navMode === "task"
-                    ? "点击地图添加巡检点"
+                    ? "地点击图添加巡检点"
                     : "切换到任务模式添加点"
                 }}
               </span>
@@ -432,11 +446,7 @@
               @click="navMode = navMode === 'task' ? 'view' : 'task'"
               style="margin-bottom: 8px"
             >
-              {{
-                navMode === "task"
-                  ? " 点击地图中添加..."
-                  : " 进入添加巡检点模式"
-              }}
+              {{ navMode === "task" ? " 退出添加模式" : " 进入添加巡检点模式" }}
             </a-button>
 
             <!-- 任务点列表 -->
@@ -580,7 +590,8 @@
                   !mapReceived || // 地图未加载时禁用
                   patrolPoints.length === 0 || //没有添加任何巡检点时禁用
                   patrolState.running || //正在巡检时禁用
-                  patrolState.waiting //正在等待间隔时禁用
+                  patrolState.waiting || //正在等待间隔时禁用
+                  !selectedVehicle // 没有选择车辆时禁用
                 "
                 @click="startPatrol"
               >
@@ -772,9 +783,14 @@ import * as ROSLIB from "roslib";
 import patrolLogsApi from "@/api/patrolLogs.js";
 import { patrolTaskManager } from "@/utils/patrolTaskManager";
 import { generateTaskId } from "@/utils/idGenerator";
-import type { PatrolTask } from "@/types/patrol";
+import type { PatrolTask } from "@/types/task";
 import { vehicleManager, type VehicleInfo } from "@/utils/vehicleManager";
-import type { TaskType, TaskStatus, TransportTask } from "@/types/task";
+import type {
+  TaskType,
+  TaskStatus,
+  TransportTask,
+  ExecutionMode,
+} from "@/types/task";
 import { addTask } from "@/api/solutions";
 import { WebSocketClient } from "@/sdk/web-socket/WebSocketClient";
 
@@ -869,6 +885,7 @@ export default defineComponent({
     let cmdVelTopic: ROSLIB.Topic | null = null;
     let patrolResultSub: ROSLIB.Topic | null = null;
     let cameraSub: ROSLIB.Topic | null = null;
+    let taskStatusSub: ROSLIB.Topic | null = null;
 
     const cursorStyle = computed(() => {
       if (isDragging) return "grabbing";
@@ -950,6 +967,7 @@ export default defineComponent({
     // ── 任务发布 ──────────────────────────────
     const wsClient = ref<WebSocketClient | null>(null);
     const taskType = ref<TaskType>("patrol");
+    const executionMode = ref<ExecutionMode>("frontend");
     const selectedVehicle = ref<string>("");
     const availableVehicles = ref<VehicleInfo[]>([]);
     const transportGoodsType = ref("");
@@ -995,6 +1013,29 @@ export default defineComponent({
         return;
       }
 
+      // 检查执行模式
+      if (executionMode.value === "backend") {
+        publishTransportTaskToBackend();
+        return;
+      }
+
+      // 检查WebSocket连接状态
+      if (!wsClient.value?.isConnected) {
+        (window as any).$message?.warning(
+          "WebSocket连接未就绪，车辆状态可能无法实时更新"
+        );
+        // 注意：仍然允许发布任务，但警告用户状态更新可能延迟
+      }
+
+      // 验证车辆存在性
+      const selectedVehicleInfo = vehicleManager.getVehicleByName(
+        selectedVehicle.value
+      );
+      if (!selectedVehicleInfo) {
+        (window as any).$message?.error(`车辆 ${selectedVehicle.value} 不存在`);
+        return;
+      }
+
       try {
         const taskData = {
           taskConfig: {
@@ -1019,6 +1060,12 @@ export default defineComponent({
         };
 
         await addTask(taskData);
+        // 立即更新车辆状态为"任务中"，提供即时反馈
+        vehicleManager.updateVehicleStatus(
+          selectedVehicle.value,
+          "busy",
+          taskData.taskConfig.name
+        );
         (window as any).$message?.success("运输任务发布成功");
 
         // 重置表单
@@ -1055,8 +1102,15 @@ export default defineComponent({
         client.on("task_updated", (data: any) => {
           console.log("收到任务更新:", data);
           // 更新publishedTasks列表
-          // 这里可以添加任务状态更新逻辑
-          // 例如：更新对应任务的状态，或添加到publishedTasks中
+          if (data.taskId && data.status) {
+            const index = publishedTasks.value.findIndex(
+              (task) => task.id === data.taskId
+            );
+            if (index !== -1) {
+              publishedTasks.value[index].status = data.status;
+              publishedTasks.value = [...publishedTasks.value]; // 触发响应式更新
+            }
+          }
         });
 
         // 连接WebSocket
@@ -1137,12 +1191,14 @@ export default defineComponent({
       odomSub?.unsubscribe();
       patrolResultSub?.unsubscribe();
       cameraSub?.unsubscribe();
+      taskStatusSub?.unsubscribe();
       // 重置订阅变量
       mapSub = null;
       amclSub = null;
       odomSub = null;
       patrolResultSub = null;
       cameraSub = null;
+      taskStatusSub = null;
     };
 
     const disconnect = () => {
@@ -1264,6 +1320,21 @@ export default defineComponent({
         } catch (error) {
           console.error("摄像头图像处理失败:", error);
         }
+      });
+
+      // 订阅任务状态更新（后端模式）
+      taskStatusSub = new ROSLIB.Topic({
+        ros,
+        name: "/task_status",
+        messageType: "task_msgs/TaskStatus",
+      });
+      taskStatusSub.subscribe((msg: any) => {
+        console.log("收到任务状态更新:", msg);
+        // 处理任务状态更新
+        // TODO: 根据任务状态更新UI，如任务列表、车辆状态等
+        (window as any).$message?.info(
+          `任务 ${msg.task_id} 状态: ${msg.status}`
+        );
       });
     };
 
@@ -1568,7 +1639,7 @@ export default defineComponent({
         robot.value.y = w.y.toFixed(2);
         sendInitialPose(w.x, w.y);
         redraw();
-      } else if (navMode.value === "patrol") {
+      } else if (navMode.value === "task" && taskType.value === "patrol") {
         // 添加巡检任务点
         patrolPoints.value.push({
           x: parseFloat(w.x.toFixed(2)),
@@ -1652,8 +1723,185 @@ export default defineComponent({
       });
     };
 
+    // 发布巡检任务到后端（ROS话题）
+    const publishPatrolTaskToBackend = () => {
+      if (!ros) {
+        (window as any).$message?.error("ROS未连接");
+        return;
+      }
+      if (!selectedVehicle.value) {
+        (window as any).$message?.warning("请选择执行车辆");
+        return;
+      }
+      if (patrolPoints.value.length === 0) {
+        (window as any).$message?.warning("请添加巡检点");
+        return;
+      }
+
+      // 创建任务ID
+      const taskId = generateTaskId();
+
+      // 构建任务命令消息
+      // 注意：这里使用临时的消息结构，需要根据实际的ROS消息类型调整
+      const taskCommand = {
+        task_id: taskId,
+        task_type: "patrol",
+        vehicle_name: selectedVehicle.value,
+        points: patrolPoints.value.map((pt, idx) => ({
+          x: pt.x,
+          y: pt.y,
+          yaw: (pt.yawDeg * Math.PI) / 180, // 转换为弧度
+          order: idx + 1,
+          name: `巡检点${idx + 1}`,
+        })),
+        total_rounds: patrolConfig.value.totalRounds,
+        interval_sec: patrolConfig.value.intervalSec,
+        created_by: "frontend",
+        created_at: { secs: Math.floor(Date.now() / 1000), nsecs: 0 },
+      };
+
+      try {
+        // 创建ROS话题
+        const topic = new ROSLIB.Topic({
+          ros,
+          name: "/task_command",
+          messageType: "task_msgs/TaskCommand", // 需要先定义ROS消息包
+        });
+
+        topic.publish(taskCommand);
+
+        // 记录任务开始
+        if (activeTaskId.value) {
+          currentExecutionId.value = patrolTaskManager.recordExecutionStart(
+            activeTaskId.value
+          );
+        } else {
+          // 创建临时任务记录
+          const tempTaskId = taskId;
+          const task: PatrolTask = {
+            id: tempTaskId,
+            name: `后端巡检任务_${new Date().toLocaleTimeString()}`,
+            points: patrolPoints.value.map((pt, idx) => ({
+              x: pt.x,
+              y: pt.y,
+              yawDeg: pt.yawDeg,
+              order: idx + 1,
+            })),
+            config: { ...patrolConfig.value },
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            executionCount: 1,
+            type: "patrol",
+            status: "running",
+            assignedVehicle: selectedVehicle.value,
+          };
+          patrolTaskManager.saveTask(task);
+          activeTaskId.value = tempTaskId;
+          patrolTaskManager.setActiveTaskId(tempTaskId);
+          currentExecutionId.value =
+            patrolTaskManager.recordExecutionStart(tempTaskId);
+        }
+
+        // 更新巡检状态
+        patrolState.value.running = true;
+        patrolState.value.waiting = false;
+        patrolState.value.done = false;
+        patrolState.value.currentRound = 1;
+        patrolState.value.currentIdx = 0;
+
+        (window as any).$message?.success("巡检任务已发送到后端执行");
+        console.log("巡检任务已发送到后端:", taskCommand);
+
+        // 保存任务状态
+        saveCurrentTaskState();
+      } catch (error) {
+        console.error("发送后端任务失败:", error);
+        (window as any).$message?.error("发送后端任务失败");
+      }
+    };
+
+    // 发布运输任务到后端（ROS话题）
+    const publishTransportTaskToBackend = () => {
+      if (!ros) {
+        (window as any).$message?.error("ROS未连接");
+        return;
+      }
+      if (!selectedVehicle.value || !transportGoodsType.value) {
+        (window as any).$message?.warning("请选择车辆并填写货物信息");
+        return;
+      }
+      if (!transportDestination.value) {
+        (window as any).$message?.warning("请选择目的地");
+        return;
+      }
+
+      // 创建任务ID
+      const taskId = generateTaskId();
+
+      // 构建任务命令消息
+      const taskCommand = {
+        task_id: taskId,
+        task_type: "transport",
+        vehicle_name: selectedVehicle.value,
+        destinations: [
+          {
+            x: transportDestination.value.x,
+            y: transportDestination.value.y,
+            yaw: 0, // 运输任务默认朝向为0
+            order: 1,
+            name: "目的地",
+          },
+        ],
+        goods: transportGoodsType.value,
+        weight: transportGoodsWeight.value,
+        created_by: "frontend",
+        created_at: { secs: Math.floor(Date.now() / 1000), nsecs: 0 },
+      };
+
+      try {
+        // 创建ROS话题
+        const topic = new ROSLIB.Topic({
+          ros,
+          name: "/task_command",
+          messageType: "task_msgs/TaskCommand", // 需要先定义ROS消息包
+        });
+
+        topic.publish(taskCommand);
+
+        // 立即更新车辆状态为"任务中"，提供即时反馈
+        vehicleManager.updateVehicleStatus(
+          selectedVehicle.value,
+          "busy",
+          `运输任务_${taskId}`
+        );
+
+        (window as any).$message?.success("运输任务已发送到后端执行");
+        console.log("运输任务已发送到后端:", taskCommand);
+
+        // 重置表单
+        transportGoodsType.value = "";
+        transportGoodsWeight.value = 0;
+        transportDestination.value = null;
+      } catch (error) {
+        console.error("发送后端任务失败:", error);
+        (window as any).$message?.error("发送后端任务失败");
+      }
+    };
+
     // 开始巡检
     const startPatrol = () => {
+      // 新增车辆选择验证
+      if (!selectedVehicle.value) {
+        (window as any).$message?.warning("请选择执行车辆");
+        return;
+      }
+
+      // 检查执行模式
+      if (executionMode.value === "backend") {
+        publishPatrolTaskToBackend();
+        return;
+      }
+
       if (patrolPoints.value.length === 0) return;
 
       // 如果巡检已经完成，重置状态从头开始
@@ -1690,6 +1938,9 @@ export default defineComponent({
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             executionCount: 1,
+            type: "patrol",
+            status: "running",
+            assignedVehicle: selectedVehicle.value,
           };
           patrolTaskManager.saveTask(task);
           activeTaskId.value = tempTaskId;
@@ -2122,6 +2373,8 @@ export default defineComponent({
         executionCount: activeTaskId.value
           ? patrolTaskManager.getTask(taskId)?.executionCount || 0
           : 0,
+        type: "patrol",
+        status: "pending",
       };
 
       try {
@@ -2382,6 +2635,8 @@ export default defineComponent({
               createdAt: new Date().toISOString(),
               updatedAt: new Date().toISOString(),
               executionCount: 0,
+              type: "patrol",
+              status: "pending",
             };
 
             patrolTaskManager.saveTask(task);
@@ -2499,6 +2754,7 @@ export default defineComponent({
 
       // 任务发布
       taskType,
+      executionMode,
       selectedVehicle,
       availableVehicles,
       transportGoodsType,

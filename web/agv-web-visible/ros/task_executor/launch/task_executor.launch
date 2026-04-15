@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 执行模式选择参数 -->
+  <arg name="executor_type" default="cpp" doc="Executor type: cpp or python"/>
+
+  <!-- 根据选择启动不同版本 -->
+  <group if="$(eval executor_type == 'cpp')">
+    <include file="$(find task_executor)/launch/task_executor_cpp.launch" />
+  </group>
+
+  <group unless="$(eval executor_type == 'cpp')">
+    <include file="$(find task_executor)/launch/task_executor_python.launch" />
+  </group>
+</launch>
