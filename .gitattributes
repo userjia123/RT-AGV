@@ -1,0 +1,4 @@
+# Vue CLI runs Prettier on these files during production builds.
+web/agv-web-visible/src/**/*.ts text eol=lf
+web/agv-web-visible/src/**/*.js text eol=lf
+web/agv-web-visible/src/**/*.vue text eol=lf

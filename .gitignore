@@ -36,6 +36,7 @@ compile_commands.json
 # RT-Thread Studio, SCons and compiler intermediates
 Debug/
 Release/
+!**/rt-thread/tools/release/
 .sconsign*
 .config.old
 .rtmenus
