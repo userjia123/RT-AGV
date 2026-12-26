@@ -1,8 +1,0 @@
-prefix=/home/su/robot_ws/devel
-
-Name: my_planner
-Description: Description of my_planner
-Version: 0.0.0
-Cflags: -I/home/su/robot_ws/devel/include
-Libs: -L${prefix}/lib 
-Requires: 

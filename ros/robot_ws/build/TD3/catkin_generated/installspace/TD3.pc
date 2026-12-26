@@ -1,8 +1,0 @@
-prefix=/home/su/robot_ws/install
-
-Name: TD3
-Description: Description of TD3
-Version: 0.0.1
-Cflags: 
-Libs: -L${prefix}/lib 
-Requires: 

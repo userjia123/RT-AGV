@@ -1,2 +1,0 @@
-TD3:drl_navigator:my_robot_gazebo:nav_global_planner
--DCATKIN_DEVEL_PREFIX=/home/su/robot_ws/devel -DCMAKE_INSTALL_PREFIX=/home/su/robot_ws/install -G Unix Makefiles

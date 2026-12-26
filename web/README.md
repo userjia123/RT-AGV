@@ -96,10 +96,10 @@ web/
 cd agv-web-visible
 
 # 安装依赖
-npm install
+yarn install --frozen-lockfile
 
 # 启动开发服务器
-npm run serve
+yarn serve --host 127.0.0.1
 ```
 
 前端将在 http://localhost:8080 启动。
@@ -111,10 +111,10 @@ npm run serve
 cd server
 
 # 安装依赖
-npm install
+npm ci
 
 # 启动服务
-node mapServer.js
+npm start
 ```
 
 后端服务将在 http://localhost:3001 启动，提供以下API：

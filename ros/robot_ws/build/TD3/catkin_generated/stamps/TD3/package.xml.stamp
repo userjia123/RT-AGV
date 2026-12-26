@@ -1,9 +1,0 @@
-<?xml version="1.0"?>
-<package format="2">
-  <name>TD3</name>
-  <version>0.0.1</version>
-  <description>TD3 training environment</description>
-  <maintainer email="todo@todo.com">todo</maintainer>
-  <license>MIT</license>
-  <buildtool_depend>catkin</buildtool_depend>
-</package>

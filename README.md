@@ -37,7 +37,7 @@ yarn serve --host 127.0.0.1
 
 Open [the login page](http://localhost:8080/login). Use a demo account defined in [Login.vue](web/agv-web-visible/src/views/Login.vue), then choose **ROS控制 → 运行日志**. Select **2026-04-15** and open **查看详情** to inspect a stop and its image. This path works independently of ROS and the vehicle.
 
-The frontend uses `yarn.lock`. Its npm lockfile is older than the ROS dependencies. On Windows, use LF line endings for the frontend sources to satisfy Prettier.
+The Vue app uses Yarn Classic. The Express service uses npm. On Windows, use LF line endings for the frontend sources to satisfy Prettier.
 
 ## Task flow
 
@@ -78,6 +78,7 @@ The checked-in project selects **UART1 at 57,600 baud** for rosserial and UART4 
 | Web | [Live map and patrol UI](web/agv-web-visible/src/views/RosMapView.vue) · [Log viewer](web/agv-web-visible/src/views/PatrolLogView.vue) · [Sample data](web/public/log) |
 | ROS 1 | [Message definitions](web/agv-web-visible/ros/task_msgs/msg) · [Task executors](web/agv-web-visible/ros/task_executor) |
 | Simulation | [URDF and Gazebo world](ros/robot_ws/src/my_robot_gazebo) · [Occupancy map](ros/robot_ws/src/msps/my_map.yaml) |
+| Earlier prototypes | [Keil](keil测试) · [RT-Thread Studio](rt-threadstudio测试) · [STM32F407](stm32f407vgt6测试) · [URDF exports](keil测试/urdf) |
 | Mechanical design | [SolidWorks assembly and STEP parts](CAD/part) |
 
 The [navigation](ros/robot_ws/src/drl_navigator/README.md) and [TD3](ros/robot_ws/src/TD3/TD3_README.md) folders contain design notes. For controller source, training scripts and a TEB baseline, see the companion [TD3 Hybrid Navigation](https://github.com/userjia123/td3-hybrid-navigation) repository.

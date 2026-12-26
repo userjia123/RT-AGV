@@ -56,7 +56,7 @@ npm start
 
 ### 终端 B · 浏览器界面
 
-前端使用 Yarn Classic 1.22。该目录的 `package-lock.json` 缺少当前使用的 `roslib` 等依赖，按 [yarn.lock](../web/agv-web-visible/yarn.lock) 安装。
+前端使用 Yarn Classic 1.22。请按 [yarn.lock](../web/agv-web-visible/yarn.lock) 安装。
 
 ```sh
 cd web/agv-web-visible
@@ -113,7 +113,7 @@ roslaunch rosbridge_server rosbridge_websocket.launch
 
 ### 准备 ROS 消息与 Python 执行器
 
-任务代码在 [web/agv-web-visible/ros](../web/agv-web-visible/ros)。建议新建一个 Catkin 工作空间，避免复用仓库里的历史 `build/` 和 `devel/`。以下示例只编译 [task_msgs](../web/agv-web-visible/ros/task_msgs)，直接用 Python 3 运行节点。需要 ROS Noetic 的 Catkin、消息生成工具、`rospy`、`std_msgs`、`geometry_msgs` 和 `move_base_msgs`。
+任务代码在 [web/agv-web-visible/ros](../web/agv-web-visible/ros)。构建目录由 Catkin 在本地生成。以下示例只编译 [task_msgs](../web/agv-web-visible/ros/task_msgs)，直接用 Python 3 运行节点。需要 ROS Noetic 的 Catkin、消息生成工具、`rospy`、`std_msgs`、`geometry_msgs` 和 `move_base_msgs`。
 
 ```bash
 source /opt/ros/noetic/setup.bash
@@ -186,12 +186,21 @@ rosrun rosserial_python serial_node.py _port:=/dev/ttyUSB0 _baud:=57600
 | --- | --- |
 | Windows 报大量 Prettier 换行错误 | 在前端目录运行 `git ls-files --eol src/App.vue`。如果看到 `i/lf w/crlf`，可按第 1 节克隆到新目录，原工作区保留不动。 |
 | 网页打开了，日志列表为空 | 从浏览器所在机器访问日期接口。[日志客户端](../web/agv-web-visible/src/api/patrolLogs.js)和地图保存逻辑默认访问 `localhost:3001`。远程打开网页时，`localhost` 指浏览器所在机器。 |
-| 运行 npm ci 后出现大量 Git 变更 | 仓库跟踪了 `web/server/node_modules` 中的文件。安装依赖可能重写这些文件，提交时请单独选择源码。 |
+| 修改样例后出现 Git 变更 | 既有地图和巡检样例仍受版本控制。新增的地图 PNG、日志和快照默认只保存在本地。 |
 | 端口 8090 或 3000 连接失败 | [WebSocket 客户端](../web/agv-web-visible/src/sdk/web-socket/WebSocketClient.ts)和[车辆接口](../web/agv-web-visible/src/api/request.js)引用了独立的调度服务。当前仓库没有对应服务端，查看历史日志不需要它们。 |
 | 地图正常，发布任务后没有进度 | 分别用 `rostopic info /task_command` 和 `rostopic info /move_base/result` 检查执行器订阅、导航结果发布和 ROS 环境。确认 rosbridge 启动前已加载自定义消息。 |
 | 找不到 TD3 训练脚本或启动文件 | 这里保留了 [导航说明](../ros/robot_ws/src/drl_navigator/README.md)、[训练笔记](../ros/robot_ws/src/TD3/TD3_README.md)、[模型与场景](../ros/robot_ws/src/my_robot_gazebo)。完整控制器和训练脚本见 [TD3 Hybrid Navigation](https://github.com/userjia123/td3-hybrid-navigation)。 |
 
-## 6. 机械资料与许可
+## 6. 历史工程与模型
+
+| 目录 | 内容 |
+| --- | --- |
+| [Keil](../keil测试) · [RT-Thread Studio](../rt-threadstudio测试) · [STM32F407](../stm32f407vgt6测试) | 早期固件、测试源码和对应的工程配置 |
+| [URDF 导出版本](../keil测试/urdf) | 保留各版描述文件、网格、配置和启动文件。使用时保持同一版本的目录结构。 |
+| [Blender](../ros/blender) · [场景资源](../ros/world) | 编辑用模型、材质和贴图 |
+| [Gazebo](../ros/robot_ws/src/my_robot_gazebo) | 小车描述文件和仓库场景 |
+
+## 7. 机械资料与许可
 
 [CAD/part](../CAD/part) 包含整车装配体、底板、轮组和电机支架，打开装配体时请保留零件之间的相对路径。
 
