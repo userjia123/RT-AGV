@@ -20,7 +20,7 @@
         theme="light"
         :collapsed="collapsed"
         :default-open-keys="['0']"
-        :default-selected-keys="['editPgmMap']"
+        :selected-keys="[String(route.name)]"
         @menu-item-click="handleMenuClick"
       >
         <a-sub-menu key="0">
@@ -29,6 +29,7 @@
           <a-menu-item key="editPgmMap">地图编辑</a-menu-item>
           <a-menu-item key="editPgmConfig">场景编辑</a-menu-item>
           <a-menu-item key="editSolution">方案管理</a-menu-item>
+          <a-menu-item key="models">模型预览</a-menu-item>
         </a-sub-menu>
 
         <a-sub-menu key="1">

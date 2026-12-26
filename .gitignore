@@ -91,7 +91,11 @@ desktop.ini
 
 # CAD lock files, local part libraries and application paperwork.
 ~$*
-/CAD/标准件/
+/CAD/标准件/*
+!/CAD/标准件/TPDB-206-2020.sldprt
+!/CAD/标准件/TXCJ-H6-2020-L156.sldprt
+!/CAD/标准件/TXCJ-H6-2020-L230.sldprt
+!/CAD/标准件/TXCJ-H6-2020-L240.sldprt
 /pcb/*_backup/
 /本地资料/
 /软著补正_*/

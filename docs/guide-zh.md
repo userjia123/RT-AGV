@@ -64,6 +64,10 @@ yarn install --frozen-lockfile
 yarn serve --host 127.0.0.1
 ```
 
+**只看三维模型时，只需启动终端 B。** 在支持 WebGL 2 的浏览器中打开[模型预览](http://localhost:8080/models)，或点击 **场景方案生成 → 模型预览**。这个页面不需要登录、ROS、后端服务或实车。切换模型后，拖动旋转、滚轮缩放、右键平移。点击左下角的文件名可下载原始文件。
+
+查看巡检记录时，请同时启动终端 A 和 B。
+
 1. 访问 [登录页](http://localhost:8080/login)。演示账号见 [Login.vue 的 handleSubmit](../web/agv-web-visible/src/views/Login.vue#L46-L60)。登录成功会先进入地图编辑页。
 2. 展开 **ROS控制 → 运行日志**，或进入 [巡检日志页](http://localhost:8080/patrol-logs)。
 3. 点击最近日期 **2026-04-15**，再点 **查看详情**。对照上面的接口检查巡检点、时间和快照。点 **重置** 后再点 **刷新** 可重新读取全部日期。
@@ -193,6 +197,18 @@ rosrun rosserial_python serial_node.py _port:=/dev/ttyUSB0 _baud:=57600
 
 ## 6. 历史工程与模型
 
+[网页模型目录](../web/agv-web-visible/public/model)中的 5 个文件随 Git 一起下载，所需贴图已嵌入模型。开发服务器和生产构建使用相同的 /model/ 路径。网页车型用于演示场景，机械尺寸请以第 7 节的装配体为准。
+
+| 预览对象 | 模型文件 |
+| --- | --- |
+| ZB50 背负车 | [agv.gltf](../web/agv-web-visible/public/model/agv.gltf) |
+| ZPC20 叉车 | [agv2.gltf](../web/agv-web-visible/public/model/agv2.gltf) |
+| 托盘及货物 | [pallet.gltf](../web/agv-web-visible/public/model/pallet.gltf) |
+| 货架 | [shelf.glb](../web/agv-web-visible/public/model/shelf.glb) |
+| 墙体 | [wall.gltf](../web/agv-web-visible/public/model/wall.gltf)，网页中隐藏了导出时附带的地面 |
+
+### 历史工程
+
 | 目录 | 内容 |
 | --- | --- |
 | [Keil](../keil测试) · [RT-Thread Studio](../rt-threadstudio测试) · [STM32F407](../stm32f407vgt6测试) | 早期固件、测试源码和对应的工程配置 |
@@ -202,6 +218,8 @@ rosrun rosserial_python serial_node.py _port:=/dev/ttyUSB0 _baud:=57600
 
 ## 7. 机械资料与许可
 
-[CAD/part](../CAD/part) 包含整车装配体、底板、轮组和电机支架，打开装配体时请保留零件之间的相对路径。
+保留整个 [CAD 目录](../CAD)，用 SOLIDWORKS 2024 打开[智能体装配体.SLDASM](../CAD/part/智能体装配体.SLDASM)。装配体引用 14 个不同的零件文件，分布在 [part](../CAD/part)、[75mm 麦轮](../CAD/part/75mm麦轮) 和 [标准件](../CAD/标准件)。直接克隆即可获得这 4 个标准件，无需安装整套零件库。
+
+如果打开时提示找不到文件，在 SOLIDWORKS 打开对话框中选中装配体，点击“参考”，将缺失项指向上述目录中的同名文件。[TPDB-206-2020.STL](../CAD/stl/TPDB-206-2020.STL) 是单独导出的网格，装配时使用标准件目录中的原生零件。
 
 仓库采用 [GPLv3](../LICENSE)。前端基于[医码当先的 AGV Web 可视化项目](https://gitee.com/medicalprogrammer/agv-web-visible)，保留其 [MIT 许可](../web/agv-web-visible/LICENSE)。RT-Thread、ROS 包和第三方依赖保留各自的许可声明。

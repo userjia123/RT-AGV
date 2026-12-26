@@ -2,3 +2,10 @@
 web/agv-web-visible/src/**/*.ts text eol=lf
 web/agv-web-visible/src/**/*.js text eol=lf
 web/agv-web-visible/src/**/*.vue text eol=lf
+
+# Preserve original CAD exports and embedded glTF buffers byte for byte.
+CAD/**/*.[sS][lL][dD][pP][rR][tT] binary
+CAD/**/*.SLDASM binary
+CAD/**/*.STL binary
+web/agv-web-visible/public/model/*.glb binary
+web/agv-web-visible/public/model/*.gltf -text -diff

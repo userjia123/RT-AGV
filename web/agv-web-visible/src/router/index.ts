@@ -29,6 +29,11 @@ const routes: Array<RouteRecordRaw> = [
     component: EditPgmConfig,
   },
   {
+    path: "/models",
+    name: "models",
+    component: () => import("@/views/ModelPreview.vue"),
+  },
+  {
     path: "/editSolution",
     name: "editSolution",
     component: EditSolution,

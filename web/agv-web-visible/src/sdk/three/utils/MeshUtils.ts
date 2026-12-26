@@ -60,6 +60,11 @@ export const makePoint = (element: BaseMesh): THREE.Group => {
   return group;
 };
 
+// The Blender export also includes a 109-unit ground plane. Keep only the wall.
+export function isolateWall(group: THREE.Group) {
+  group.getObjectByName("Plane")?.removeFromParent();
+}
+
 const modelCache = new Map();
 const loadModel = async (url: string): Promise<THREE.Group> => {
   if (modelCache.has(url)) {
@@ -127,18 +132,21 @@ export const makeModel = async (element: BaseMesh): Promise<THREE.Group> => {
  * @param element
  */
 export const makeWall = async (element: BaseMesh): Promise<THREE.Group> => {
-  const { name, x, z, width, height, depth, size, angle } = element;
+  const { name, x, z, width, height, depth, angle } = element;
 
   const group = new THREE.Group();
   group.name = name;
   group.position.set(x, 0, z);
   group.rotateY(THREE.MathUtils.degToRad(angle ?? 0));
 
-  const modelUrl = "/model/wall.glb";
+  const modelUrl = "/model/wall.gltf";
   const wall = await loadModel(modelUrl);
-  const scalar = size ?? 1;
-  wall.scale.setScalar(scalar);
-  wall.scale.set(width ?? 1, depth ?? 1, height ?? 1);
+  isolateWall(wall);
+  const bounds = new THREE.Box3().setFromObject(wall);
+  const dims = bounds.getSize(new THREE.Vector3());
+  const center = bounds.getCenter(new THREE.Vector3());
+  wall.scale.set(width ?? 1, depth ?? 1, height ?? 1).divide(dims);
+  wall.position.set(-center.x, -bounds.min.y, -center.z).multiply(wall.scale);
   group.add(wall);
 
   const label = makeTextSprite(name, { color: "#00BFFF", fontSize: 26 });

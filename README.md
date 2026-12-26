@@ -14,6 +14,18 @@ RT-AGV is a four-wheel transport and inspection robot built for moving goji berr
 | --- | --- |
 | [![Map with four numbered patrol stops](img/XJ_1.png)](img/XJ_1.png) | [![Patrol records with date filters and image counts](img/log104b0cec72e50bac402f720bbcc7de71c.png)](img/log104b0cec72e50bac402f720bbcc7de71c.png) |
 
+## Preview the models
+
+With Node.js and Yarn Classic 1.22, you can explore the five [glTF assets](web/agv-web-visible/public/model) without a login, ROS, or a backend. From the repository root, run
+
+```sh
+cd web/agv-web-visible
+yarn install --frozen-lockfile
+yarn serve --host 127.0.0.1
+```
+
+Open [the model viewer](http://localhost:8080/models) in a WebGL 2 browser. Select the carrier, forklift, pallet, shelf, or wall. Drag to orbit, scroll to zoom, or click the filename to download the original asset. The web models are scene props. For the mechanical design, open [the assembly](CAD/part/智能体装配体.SLDASM) in SOLIDWORKS with the entire [CAD directory](CAD) in place.
+
 ## Try the demo
 
 **Start with the recorded patrols.** You only need Node.js and npm to read the sample data. The browser dashboard also uses Yarn Classic 1.22. Keep the services on a trusted development network. The demo login runs in the browser and the Express API accepts unauthenticated writes.
@@ -79,7 +91,7 @@ The checked-in project selects **UART1 at 57,600 baud** for rosserial and UART4 
 | ROS 1 | [Message definitions](web/agv-web-visible/ros/task_msgs/msg) · [Task executors](web/agv-web-visible/ros/task_executor) |
 | Simulation | [URDF and Gazebo world](ros/robot_ws/src/my_robot_gazebo) · [Occupancy map](ros/robot_ws/src/msps/my_map.yaml) |
 | Earlier prototypes | [Keil](keil测试) · [RT-Thread Studio](rt-threadstudio测试) · [STM32F407](stm32f407vgt6测试) · [URDF exports](keil测试/urdf) |
-| Mechanical design | [SolidWorks assembly and STEP parts](CAD/part) |
+| Mechanical design | [SOLIDWORKS assembly and parts](CAD/part) · [Standard parts](CAD/标准件) · [STL](CAD/stl) |
 
 The [navigation](ros/robot_ws/src/drl_navigator/README.md) and [TD3](ros/robot_ws/src/TD3/TD3_README.md) folders contain design notes. For controller source, training scripts and a TEB baseline, see the companion [TD3 Hybrid Navigation](https://github.com/userjia123/td3-hybrid-navigation) repository.
 
