@@ -1,337 +1,89 @@
+# RT-AGV
 
+**[中文使用指南](docs/guide-zh.md)** · [Try the demo](#try-the-demo) · [Task flow](#task-flow) · [Chassis](#chassis) · [Repository guide](#repository-guide)
 
-# 基于RT-Thread的智能搬运系统
+[![RT-Thread 4.1.1](https://img.shields.io/badge/RT--Thread-4.1.1-c43530)](Chassis_drive/my_car/rt-thread/include/rtdef.h)
+[![STM32F407VGT6](https://img.shields.io/badge/STM32-F407VGT6-1267a5)](Chassis_drive/my_car/cubemx/cubemx.ioc)
+[![ROS Noetic](https://img.shields.io/badge/ROS-Noetic-22314e)](web/agv-web-visible/ros)
+[![Vue 3](https://img.shields.io/badge/Vue-3-24835b)](web/agv-web-visible/package.json)
+[![GPL v3](https://img.shields.io/badge/license-GPL--3.0-555555)](LICENSE)
 
-## 项目简介
+RT-AGV is a four-wheel transport and inspection robot built for moving goji berries between workstations. An operator can mark stops on a map, send a delivery destination, and review snapshots from a patrol. ROS handles task messages and navigation goals. An STM32 running RT-Thread closes the motor speed loops.
 
-本项目是一个基于 **RT-Thread** 实时操作系统的智能物流搬运系统。系统通过物流小车实现对枸杞等物料的自动化运输，利用二维码识别技术完成物料分拣与配送。项目创新性地采用云端部署 ROS 架构，有效降低了车载硬件成本，实现了小车自主动态避障、SLAM 建图导航以及前端可视化监控。
+| Plan a patrol | Review a run |
+| --- | --- |
+| [![Map with four numbered patrol stops](img/XJ_1.png)](img/XJ_1.png) | [![Patrol records with date filters and image counts](img/log104b0cec72e50bac402f720bbcc7de71c.png)](img/log104b0cec72e50bac402f720bbcc7de71c.png) |
 
-## 功能特性
+## Try the demo
 
--   **自主导航与避障**：基于激光雷达与 Cartographer 实现 SLAM 建图，结合 ROS Navigation 进行路径规划，支持动态避障。
--   **智能二维码识别**：搭载 K230 视觉模块，识别货物二维码，实现物料信息的自动录入与分拣。
--   **运动控制**：基于 STM32 与 RT-Thread 多线程机制，通过 PID 算法实现电机速度闭环控制。
--   **云端协同**：通过星闪/WiFi 传输雷达数据至 PC 端，利用 PC 端算力运行 ROS 进行复杂的 SLAM 与导航计算。
--   **强化学习路径规划**：支持传统算法与强化学习（DRL）结合的路径规划，在特定环境下优化通行效率。
--   **Web 可视化**：基于 Vue 的前端界面，实时查看小车运输状态、仓库储存情况及地图数据。
+**Start with the recorded patrols.** You only need Node.js and npm to read the sample data. The browser dashboard also uses Yarn Classic 1.22. Keep the services on a trusted development network. The demo login runs in the browser and the Express API accepts unauthenticated writes.
 
-## 技术架构
-
-### 核心技术栈
-
-| 模块 | 技术方案 |
-|------|----------|
-| 主控 | STM32F407VET6 |
-| 实时系统 | RT-Thread 4.1.1 |
-| 运动控制 | 四轮电机驱动 + PID闭环算法 |
-| 通信协议 | ROS (rosserial) |
-| 视觉识别 | K230 二维码识别 |
-| 建图导航 | 激光雷达 + Cartographer + Navigation |
-| 前端显示 | Vue.js + WebSocket |
-
-### 软件架构
-
-系统主要由 **嵌入式下位机**、**ROS 上位机** 和 **Web 前端** 三部分组成：
-
-1.  **下位机 (STM32 + RT-Thread)**：负责电机驱动、PID 速度闭环、编码器/IMU 数据采集，通过 rosserial 与上位机通信。
-2.  **上位机**：运行 SLAM 建图与导航算法，处理雷达数据，进行全局与局部路径规划。
-3.  **前端**：通过 Rosbridge 与 ROS 系统通信，实时展示地图与小车状态。
-
-### 系统功能
-
-- **自主导航**：通过激光雷达实现SLAM建图和自主导航
-- **动态避障**：实时检测障碍物并自主绕行
-- **物料配送**：通过K230识别二维码获取货物信息
-- **状态监控**：Web前端实时显示小车状态和仓库信息
-
-## 硬件配置
-
-### 引脚配置
-
-**PWM输出 (TIM1)**
-- CH1: PE9, CH2: PE11, CH3: PE13, CH4: PE14
-
-**编码器接口**
-- 编码器1: TIM3 (PA6, PB5)
-- 编码器2: TIM3 (PD12, PD13)
-- 编码器3: TIM3 (PA0, PA1)
-- 编码器4: TIM3 (PC6, PC7)
-
-**串口通信**
-- UART2: PA2 (TX), PA3 (RX)
-- UART3: PD8 (TX), PD9 (RX)
-- UART4: PC10 (TX), PC11 (RX)
-- UART5: PC12 (TX), PD2 (RX)
-
-**I2C接口**
-- I2C1: SCL-PB6, SDA-PB7
-- I2C2: SCL-PB10, SDA-PB11
-- I2C3: SCL-PA8, SDA-PC9
-
-**电机方向控制**
-- 电机1: IN1-PA4, IN2-PC4
-- 电机2: IN1-PB0, IN2-PE7
-- 电机3: IN1-PE15, IN2-PB13
-- 电机4: IN1-PB15, IN2-PD11
-
-**传感器接口**
-- 循迹传感器: PD13, PC8, PC12, PD2, PE6
-- 超声波: ECHO-PC5, TRIG-PB1
-- 按钮: KEY_S-PE5, KEY_M-PE3
-- LED: LED_S-PC0, LED_M-PC2, LED_L-PE1
-
-## 软件架构
-
-```
-.
-├── Chassis_drive/               # 底盘驱动下位机工程（STM32 + RT-Thread）
-│   ├── my_car/                  # 核心小车工程（电机/编码器/PID/IMU/通信/UI 等）
-│   └── 引脚配置.txt             # MCU 引脚与外设配置说明
-│
-├── ros/                         # ROS 上位机相关（建图、导航、强化学习等）
-│   ├── robot_ws/                # Catkin 工作空间（build/devel/src/.catkin_workspace）
-│   ├── world/                   # Gazebo 仿真场景/地图相关资源
-│   ├── list.txt                 # 功能包或节点清单（文档用）
-│   └── README.md                # ROS 端使用/训练说明
-│
-├── web/                         # Web 可视化与巡检日志系统
-│   ├── agv-web-visible/         # Vue 前端工程（3D 地图、巡检任务、日志界面）
-│   ├── server/                  # Node.js/Express 后端服务（地图与日志接口）
-│   ├── public/                  # 静态资源（地图文件、巡检日志/图片等）
-│   └── README.md                # Web 端详细说明与部署步骤
-│
-├── CAD/part/                    # 结构设计 CAD 模型（SolidWorks 零部件与装配体）
-│   ├── 底板尺寸.PDF             # 底板尺寸图纸
-│   ├── 智能体装配体.SLDASM      # 整车装配体
-│   └── 305底板.STEP 等         # 关键零部件 STEP/SLDPRT 文件
-│
-├── img/                         # 项目图片与截图（展示、文档用）
-│   ├── RL1.jpg                  # 强化学习相关截图
-│   ├── ROS_XJ.png / WEBROS1.png # ROS 与 Web 界面截图
-│   └── 巡检快照*.png            # 巡检日志示例截图
-│
-├── README.md                    # 项目主文档（中文）
-├── README.en.md                 # 项目主文档（英文）
-├── LICENSE                      # 开源协议：GPL-3.0
-└── .gitignore                   # 版本控制忽略规则
-
-
+```sh
+git clone --config core.autocrlf=false --recurse-submodules https://github.com/userjia123/RT-AGV.git
+cd RT-AGV/web/server
+npm ci
+npm start
 ```
 
+Open [the available dates](http://localhost:3001/api/patrol-dates) or [the records for April 15](http://localhost:3001/api/patrol-logs?date=2026-04-15). The sample archive contains **34 log files across four dates**, including 11 on April 15, 2026. Counts refer to files, not completed routes.
 
+In a second terminal, start the dashboard from the repository root.
 
-
-
-## 安装指南
-
-### 1. RT-Thread开发环境
-
-参考：[RT-Thread移植教程](https://blog.csdn.net/2301_80066900/article/details/144024976)
-
-### 2. ROS通信配置
-
-```bash
-# 安装ROS依赖
-sudo apt update
-sudo apt install ros-noetic-rosbridge-suite
-sudo apt install ros-noetic-tf2-web-republisher
-sudo apt install ros-noetic-map-server
-
-# 安装RTAB-Map
-sudo apt install ros-noetic-rtabmap-ros
+```sh
+cd web/agv-web-visible
+yarn install --frozen-lockfile
+yarn serve --host 127.0.0.1
 ```
 
-### 3. 前端环境
+Open [the login page](http://localhost:8080/login). Use a demo account defined in [Login.vue](web/agv-web-visible/src/views/Login.vue), then choose **ROS控制 → 运行日志**. Select **2026-04-15** and open **查看详情** to inspect a stop and its image. This path works independently of ROS and the vehicle.
 
-```bash
-# 安装Vue依赖
-yarn add roslib
-yarn add --dev @types/roslib
+The frontend uses `yarn.lock`. Its npm lockfile is older than the ROS dependencies. On Windows, use LF line endings for the frontend sources to satisfy Prettier.
+
+## Task flow
+
+The dashboard has two execution modes. In **frontend mode**, the browser sends one patrol goal at a time. In **backend mode**, it sends a task to a ROS executor, which advances through the stops as navigation results arrive.
+
+```mermaid
+flowchart LR
+    UI[Vue dashboard] <-->|HTTP| Logs[Express · maps and logs]
+    UI <-->|WebSocket| Bridge[rosbridge]
+    Bridge <-->|Task and status| Exec[ROS task executor]
+    Bridge -->|Direct goal| Nav[move_base]
+    Exec -->|Next goal| Nav
+    Nav -->|Result| Exec
+    Nav -->|Velocity| Serial[rosserial]
+    Serial <-->|UART| MCU[STM32 · RT-Thread]
 ```
 
-## 使用说明
- **服务端**：使用 Rosbridge 连接 ROS，提供地图展示和远程控制界面。
-   - 👉 [📖 Web 端详细说明](web/README.md)
+The [ROS packages](web/agv-web-visible/ros) define the task messages and provide Python and C++ executors. Bring your own configured `move_base`, localization, odometry and sensor drivers for live navigation. For a first ROS check, the [Chinese guide](docs/guide-zh.md#ros-map) shows how to display the supplied map without commanding motion.
 
-### 启动ROS服务
+| Endpoint | Role |
+| --- | --- |
+| `8080` | Vue development server. Open `/rosmap` for navigation or `/patrol-logs` for history. |
+| `3001` | [Express service](web/server/mapServer.js) for map PNGs, patrol JSON and camera images. |
+| `9090` | ROS WebSocket endpoint. Enter the actual rosbridge URL in **ROS地址**. |
+| `3000` and `8090` | Separate vehicle and dispatch interfaces referenced by the UI. Their servers are outside this checkout. |
 
-```bash
-# 启动rosbridge
-roslaunch rosbridge_server rosbridge_websocket.launch
+## Chassis
 
-# 启动地图服务器
-yarn map-server
-```
+The [rosserial thread](Chassis_drive/my_car/applications/mymain.cpp) receives `geometry_msgs/Twist` on `cmd_vel` and passes velocity commands to the [PID controller](Chassis_drive/my_car/my_app/pid.c). The board reports wheel speeds on `vel_M1` through `vel_M4` and publishes `sensor_msgs/Imu` on `imu`.
 
-### 启动前端
+The checked-in project selects **UART1 at 57,600 baud** for rosserial and UART4 for the RT-Thread console. Import [Chassis_drive/my_car](Chassis_drive/my_car) into RT-Thread Studio after initializing the submodules. Check the [pin assignments and serial settings](docs/guide-zh.md#chassis) against your board before enabling the motors.
 
-```bash
-yarn serve
-```
+## Repository guide
 
-### 登录信息
+| Area | Start here |
+| --- | --- |
+| Firmware | [RT-Thread project](Chassis_drive/my_car) · [Encoders and motor control](Chassis_drive/my_car/my_app) |
+| Web | [Live map and patrol UI](web/agv-web-visible/src/views/RosMapView.vue) · [Log viewer](web/agv-web-visible/src/views/PatrolLogView.vue) · [Sample data](web/public/log) |
+| ROS 1 | [Message definitions](web/agv-web-visible/ros/task_msgs/msg) · [Task executors](web/agv-web-visible/ros/task_executor) |
+| Simulation | [URDF and Gazebo world](ros/robot_ws/src/my_robot_gazebo) · [Occupancy map](ros/robot_ws/src/msps/my_map.yaml) |
+| Mechanical design | [SolidWorks assembly and STEP parts](CAD/part) |
 
-- 默认用户名：`admin`
-- 默认密码：`admin123(初始密码)`
+The [navigation](ros/robot_ws/src/drl_navigator/README.md) and [TD3](ros/robot_ws/src/TD3/TD3_README.md) folders contain design notes. For controller source, training scripts and a TEB baseline, see the companion [TD3 Hybrid Navigation](https://github.com/userjia123/td3-hybrid-navigation) repository.
 
-### Web 控制中心操作
+## Contributing and license
 
-1.  **连接小车**：输入 ROS 端 IP 地址点击连接（确保 ROS 端已运行 `roslaunch rosbridge_server rosbridge_websocket.launch`）。
-2.  **操作模式**：支持设置目标点、设置初始位置。
-3.  **显示模式**：切换自由缩放模式与自动铺满模式。
-4.  **保存地图**：保存前请确保后端服务已开启。
+When reporting a problem, include the component, reproduction steps and relevant topic or API output. Remove private images, addresses and credentials from logs before sharing.
 
-### 关于强化学习导航
-
-#### 使用TD3网络于传统算法融合
-👉 [📖 架构详细说明](ros/robot_ws/src/drl_navigator/README.md)
-#### 整体架构:
-
-```
-外部目标输入
-    │
-    ▼
-navigation_controller (状态机 10Hz)
-    │
-    ├─ 独立模式: goalCallback → global_planner → 路径
-    └─ 插件模式: move_base → setPlan() → 路径
-            │
-            ▼
-    状态机处理
-    ├─ 正常导航: 纯追踪算法
-    └─ 障碍避让: 调用 DRL 服务
-                    │
-                    ▼
-            move_srv.py (TD3网络)
-                    │
-                    ▼
-            car_srvenv.py (环境感知)
-```
-
-#### 模型训练
-- 参考源项目搭建训练环境[DRL源地址](https://github.com/reiniscimurs/DRL-robot-navigation)
-
-> 👉 [📖 关于模型训练详细说明](ros/robot_ws/src/TD3/TD3_README.md)
-
-- 相较原项目改进文件
-```
-各文件职责
-lidar_env.py — 替换原版velodyne_env.py
-
-适配  话题，360度激光，450采样点/scan
-激光分20个区间，取每区间最小值
-在 Gazebo 中生成红色小球作为目标点标记
-目标点和机器人位置每次 reset 随机生成
-奖励函数：到达+100，碰撞-100，距离惩罚+近障碍惩罚
-
-train_td3.py — 替换原版train_velodyne_td3.py
-
-Critic 网络改成标准拼接写法（修复原版 bias 丢失问题）
-discount 改为 0.99，batch_size 改为 100
-激光索引修正为state[:20]
-每次评估额外保存带 epoch 编号的备份模型
-
-train.launch — 训练专用启动文件
-
-不启动 Cartographer、move_base、RViz，节省资源
-gui=false加快训练速度，需要观察时改成true
-```
-- 这里是列表文本使用前需要修改的地方:
-```
-
-lidar_env.py里的：
-GOAL_X_RANGE = (-4.0, 4.0)   # 根据你的地图大小调整
-GOAL_Y_RANGE = (-4.0, 4.0)
-state.model_name = "my_robot" # 确认和URDF里的模型名一致
-
-train_td3.py里的：
-LAUNCH_FILE = "train.launch"  # 改成完整路径
-MAX_TIMESTEPS = 1_000_000     # 根据需要调整训练总步数
-
-```
-
-
-
-项目中集成了强化学习（DRL）进行局部路径规划。
--   训练模型已迭代 400+ 轮。
-
-![输入图片说明](img/RL1.jpg)
-
-#### 训练参数与效果评估
-
-#### Average Reward over 10 Evaluation Episodes
-- **含义**：强化学习模型在10个独立评估周期中的平均奖励值，用于量化模型在导航任务（如避障、路径规划）中的性能表现。
-- **解读**：奖励值越高，说明模型在该轮次中成功完成导航任务（如避开障碍、到达目标）的概率越大；奖励值的波动（如Epoch 491的78.35、Epoch 494的27.68）可能由环境随机性（如障碍物位置变化）或探索策略调整导致。
-
-#### Epoch 491 - 496
-- **含义**：强化学习的训练轮次（Epoch），每个Epoch包含多轮训练步骤，用于迭代优化模型策略（如调整神经网络权重）。
-- **解读**：通过多轮训练，模型逐步学习更优的导航策略，提升在复杂环境中的决策能力。
-
-#### Validating
-- **含义**：当前处于验证阶段，模型在“未见过的数据”上评估泛化能力，避免“过拟合”（即模型在训练数据上表现好，但实际环境中表现差）。
-- **解读**：验证阶段的奖励表现反映了模型在实际应用场景中的稳定性，是判断模型是否具备实用性的关键指标。
-
-
--**注意**：强化学习模型在特定训练环境下的规划效果优于传统算法，但在实际部署中效果与训练程度强相关，请根据实际环境调整参数。
-
-## 版本支持
-
-- RT-Thread: 4.1.1
-- ROS: Noetic
-- STM32: STM32F4系列
-
-## 项目展示
-登录界面:
-
-![输入图片说明](img/USER.png)
-
-
-系统前端界面提供：
-- 小车实时位置显示
-- 地图浏览（支持自由缩放/自动铺满）
-- 仓库存储状态查看
-- 巡检功能
-
-> 建图与导航效果:
-
-![输入图片说明](img/ROS_XJ.png)
-
-> 巡检功能效果:
-
-![输入图片说明](img/XJ_1.png)
-
-![输入图片说明](img/xj22image.png)
-
-> 巡检快照和多任务管理功能:
-![输入图片说明](img/%E5%B7%A1%E6%A3%80%E5%BF%AB%E7%85%A7ccca3ed1c5493dbe372eab7554e40212.png)
-
-> 后端巡检日志功能:
-
-![输入图片说明](img/log104b0cec72e50bac402f720bbcc7de71c.png)
-
-![输入图片说明](img/logimage.png)
-
-## 参考资源
-
-- [AGV Web可视化](https://gitee.com/medicalprogrammer/agv-web-visible)
-- [RT-Thread官方文档](https://www.rt-thread.org/)
-
-## 许可证
-
-本项目仅供学习交流使用。
-
-## 致谢
-
-感谢所有为本项目提供参考的开源项目和技术博客。
-
-
-## 📜 开源协议
-本项目采用 **GPL3.0 开源协议**，详见 [LICENSE](LICENSE)
-
-## ⚠️ 安全声明
-本项目**不包含任何默认密码、公网 IP、远程控制接口**。  
-所有通信仅限本地串口/蓝牙，**无网络暴露**。  
-如误判，请人工审核，感谢理解！
-
-作者：su-jinx  
-日期：2025-04-05
+RT-AGV uses the [GNU GPL v3](LICENSE). The [AGV web visualization project](https://gitee.com/medicalprogrammer/agv-web-visible) is credited under its [MIT license](web/agv-web-visible/LICENSE). RT-Thread, the ROS packages and other third-party components retain their own notices.
