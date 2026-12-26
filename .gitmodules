@@ -1,0 +1,9 @@
+[submodule "chassis-rosserial"]
+	path = Chassis_drive/my_car/packages/rosserial-melodic-v1.0.0
+	url = https://github.com/wuhanstudio/rt-rosserial.git
+[submodule "chassis-vsnprintf"]
+	path = Chassis_drive/my_car/packages/rt_vsnprintf_full-latest
+	url = https://github.com/mysterywolf/rt_vsnprintf_full.git
+[submodule "f407-test-rosserial"]
+	path = stm32f407vgt6测试/rtt/my_car/packages/rosserial-melodic-v1.0.0
+	url = https://github.com/wuhanstudio/rt-rosserial.git
